@@ -69,3 +69,4 @@ def validate_config(config):
         raise ValueError("network.gbfs_url doit être une URL HTTPS")
 
     return True
+

@@ -7,7 +7,9 @@ authors = [
     { name = "Kromatyx", email = "159236170+Kromatyx@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "requests>=2.34.2",
+]
 
 [project.scripts]
 velo = "velo.cli:main"

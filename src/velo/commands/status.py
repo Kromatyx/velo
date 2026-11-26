@@ -1,4 +1,5 @@
 from ..config import CONFIG_FILE
+from ..stationstatus import get_station_status
 
 import yaml
 import json
@@ -8,6 +9,7 @@ import requests
 station_information = ""
 system_information = ""
 vehicle_types = ""
+station_status = ""
 
 # Ouverture fichier de conifg local
 with open(CONFIG_FILE, "r") as file:
@@ -27,13 +29,12 @@ with open(CONFIG_FILE, "r") as file:
     with open(vehicle_types_path, "r") as file:
         vehicle_types = json.load(file)
 
-r = requests.get(config["network"]["gbfs_url"])
-
-
+# Récupération station status
+station_status = get_station_status()
+        
 system_name = system_information["data"]["name"]
-timestamp = system_information["last_updated"]
+timestamp = station_status["last_updated"]
 last_update = dt.datetime.fromtimestamp(timestamp).strftime("%d/%m/%Y %H:%M")
 
 if __name__ == "__main__":
     print(f"{system_name} - donneés du {last_update}")
-    print(f"code: {r.status_code}")

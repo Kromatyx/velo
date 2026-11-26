@@ -2,6 +2,7 @@ import argparse
 
 from .commands.init import init
 from .commands.refresh import refresh
+from .commands.status import status
 
 
 def main():
@@ -19,6 +20,9 @@ def main():
     # Commande refresh
     commandes.add_parser("refresh")
 
+    # Commande status
+    commandes.add_parser("status")
+
     args = parser.parse_args()
 
     if args.commande == "init":
@@ -26,6 +30,9 @@ def main():
 
     elif args.commande == "refresh":
         refresh()
+
+    elif args.commande == "status":
+        status()
 
 
 if __name__ == "__main__":

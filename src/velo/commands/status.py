@@ -1,4 +1,4 @@
-# WIP manque la gestion d'erreur, le logging, readme
+# WIP manque la gestion d'erreur, le logging, readme, demande de refresh
 
 from ..config import CONFIG_FILE
 

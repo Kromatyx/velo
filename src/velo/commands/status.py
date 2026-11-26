@@ -1,10 +1,20 @@
 from ..config import CONFIG_FILE
-from ..stationstatus import get_station_status
 
 import yaml
 import json
 import datetime as dt
 import requests
+
+def get_station_status(): 
+    gbfs_root = requests.get(config["network"]["gbfs_url"])
+    if gbfs_root.status_code == 200:
+        data = gbfs_root.json()
+        for feed in data["data"]["en"]["feeds"]:
+            if feed["name"] == "station_status":
+                station_status_request = requests.get(feed["url"])
+                if station_status_request.status_code == 200:
+                    station_status = station_status_request.json()
+                    return station_status
 
 station_information = ""
 system_information = ""
@@ -36,5 +46,6 @@ system_name = system_information["data"]["name"]
 timestamp = station_status["last_updated"]
 last_update = dt.datetime.fromtimestamp(timestamp).strftime("%d/%m/%Y %H:%M")
 
-if __name__ == "__main__":
-    print(f"{system_name} - donneés du {last_update}")
+print(f"{system_name} - donneés du {last_update}")
+print()
+print(f"Stations")

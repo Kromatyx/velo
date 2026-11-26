@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from pathlib import Path
 
 import requests
@@ -34,6 +35,42 @@ def _find_feed_urls(index):
     return feeds
 
 
+def download_static_feeds(gbfs_url):
+    response = requests.get(gbfs_url, timeout=10)
+    response.raise_for_status()
+    feed_urls = _find_feed_urls(response.json())
+
+    feeds = {}
+    for feed_name in STATIC_FEEDS:
+        response = requests.get(feed_urls[feed_name], timeout=10)
+        response.raise_for_status()
+        feeds[feed_name] = response.json()
+
+    station_information = feeds["station_information"]
+    stations = station_information["data"]["stations"]
+    if not isinstance(stations, list):
+        raise ValueError("réponse station_information invalide")
+
+    last_updated = station_information["last_updated"]
+    if isinstance(last_updated, bool) or not isinstance(last_updated, (int, float)):
+        raise ValueError("date last_updated invalide dans station_information")
+
+    updated_at = datetime.fromtimestamp(last_updated).astimezone()
+    return feeds, len(stations), updated_at
+
+
+def save_static_feeds(data_folder, feeds):
+    network_dir = Path(data_folder) / "vlille"
+    network_dir.mkdir(parents=True, exist_ok=True)
+    for feed_name, payload in feeds.items():
+        path = network_dir / f"{feed_name}.json"
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    return network_dir
+
+
 def init(force=False):
     if CONFIG_FILE.exists() and not force:
         print("Configuration déjà existante.")
@@ -49,29 +86,17 @@ def init(force=False):
     print("Dossier de données créé :", data_dir)
 
     try:
-        response = requests.get(config["network"]["gbfs_url"], timeout=10)
-        response.raise_for_status()
-        feeds = _find_feed_urls(response.json())
-
-        downloaded = {}
-        for feed_name in STATIC_FEEDS:
-            response = requests.get(feeds[feed_name], timeout=10)
-            response.raise_for_status()
-            downloaded[feed_name] = response.json()
-
-        stations = downloaded["station_information"]["data"]["stations"]
-        if not isinstance(stations, list):
-            raise ValueError("réponse station_information invalide")
-
-        for feed_name, payload in downloaded.items():
-            path = network_dir / f"{feed_name}.json"
-            path.write_text(
-                json.dumps(payload, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-    except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+        feeds, station_count, _ = download_static_feeds(config["network"]["gbfs_url"])
+        save_static_feeds(data_dir, feeds)
+    except (
+        OSError,
+        OverflowError,
+        requests.RequestException,
+        ValueError,
+        KeyError,
+        TypeError,
+    ) as error:
         print(f"Avertissement : connexion à {config['network']['name']} impossible ({error}).")
         return
 
-    print(f"Connexion à {config['network']['name']} : OK ({len(stations)} stations)")
-    
+    print(f"Connexion à {config['network']['name']} : OK ({station_count} stations)")

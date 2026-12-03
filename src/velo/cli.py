@@ -1,33 +1,38 @@
-import requests
+import argparse
 
-GBFS_URL = "https://media.ilevia.fr/opendata/gbfs.json"
-
-
-def telecharger(url):
-    reponse = requests.get(url, timeout=10)
-    reponse.raise_for_status()
-    return reponse.json()
-
-
-def trouver_url(gbfs, nom):
-    flux = gbfs["data"]
-    langue = next(iter(flux.values()))
-    for fichier in langue["feeds"]:
-        if fichier["name"] == nom:
-            return fichier["url"]
-    raise ValueError(f"Fichier {nom} introuvable")
+from .commands.init import init
+from .commands.refresh import refresh
+from .commands.status import status
 
 
 def main():
-    gbfs = telecharger(GBFS_URL)
-    url_status = trouver_url(gbfs, "station_status")
-    status = telecharger(url_status)
+    parser = argparse.ArgumentParser(
+        prog="velo",
+        description="Gestion des données V'Lille"
+    )
 
-    stations = status["data"]["stations"]
-    velos = sum(s["num_bikes_available"] for s in stations)
+    commandes = parser.add_subparsers(dest="commande", required=True)
 
-    print(f"Nombre de stations : {len(stations)}")
-    print(f"Vélos disponibles : {velos}")
+    # Commande init
+    parser_init = commandes.add_parser("init", help="Initialise l'outil")
+    parser_init.add_argument("--force", action="store_true")
+
+    # Commande refresh
+    commandes.add_parser("refresh", help="Met à jour les données")
+
+    # Commande status
+    commandes.add_parser("status", help="Affiche un résumé de l'état actuel du réseau")
+
+    args = parser.parse_args()
+
+    if args.commande == "init":
+        init(force=args.force)
+
+    elif args.commande == "refresh":
+        refresh()
+
+    elif args.commande == "status":
+        status()
 
 
 if __name__ == "__main__":

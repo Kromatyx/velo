@@ -2,6 +2,7 @@ import argparse
 
 from .commands.init import init
 from .commands.refresh import refresh
+from .commands.station import station
 
 
 def main():
@@ -19,6 +20,15 @@ def main():
     # Commande refresh
     commandes.add_parser("refresh")
 
+    # Commande station
+    parser_station = commandes.add_parser("station")
+    actions = parser_station.add_subparsers(dest="action", required=True)
+
+    parser_search = actions.add_parser("search")
+    parser_search.add_argument("texte")
+
+    actions.add_parser("list")
+
     args = parser.parse_args()
 
     if args.commande == "init":
@@ -26,6 +36,9 @@ def main():
 
     elif args.commande == "refresh":
         refresh()
+
+    elif args.commande == "station":
+        station(args.action, getattr(args, "texte", None))
 
 
 if __name__ == "__main__":

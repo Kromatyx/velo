@@ -1,23 +1,10 @@
-# WIP manque la gestion d'erreur et le logging
-
+# WIP manque la gestion d'erreur, le logging, readme, demande de refresh, utiliser Rich & Textual peut etre, encoding utf8
 from ..config import CONFIG_FILE
+from velo.gbfs import get_station_status
 
 import yaml
 import json
 import datetime as dt
-import requests
-
-# Recupérer stationstatus.json dans une variable
-def get_station_status(config): 
-    gbfs_root = requests.get(config["network"]["gbfs_url"])
-    if gbfs_root.status_code == 200:
-        data = gbfs_root.json()
-        for feed in data["data"]["en"]["feeds"]:
-            if feed["name"] == "station_status":
-                station_status_request = requests.get(feed["url"])
-                if station_status_request.status_code == 200:
-                    station_status = station_status_request.json()
-                    return station_status
 
 def get_nb_operationals_stations(station_status):
     nb_operationals_stations = 0
@@ -71,29 +58,34 @@ def status():
     # Fichiers jsons du réseau
     station_information = ""
     system_information = ""
-    vehicle_types = ""
     station_status = ""
 
     # Ouverture fichier de conifg local
-    with open(CONFIG_FILE, "r") as file:
-        config = yaml.safe_load(file)
-        # Chemins vers les datas locales téléchargées par velo init
-        DATA_PATH = (config["data"]["folder"])
+    try:
+        with open(CONFIG_FILE, "r", encoding="utf-8") as file:
+            config = yaml.safe_load(file)
+            # Chemins vers les datas locales téléchargées par velo init
+            DATA_PATH = (config["data"]["folder"])
 
-        station_information_path = DATA_PATH + "/" + config["network"]["name"] + "/station_information.json"
-        system_information_path = DATA_PATH + "/" + config["network"]["name"] + "/system_information.json"
-        vehicle_types_path = DATA_PATH + "/" + config["network"]["name"] + "/vehicle_types.json"
+            station_information_path = DATA_PATH + "/" + config["network"]["name"] + "/station_information.json"
+            system_information_path = DATA_PATH + "/" + config["network"]["name"] + "/system_information.json"
 
-        # Récupération des JSON téléchargés
-        with open(station_information_path, "r") as file:
-            station_information = json.load(file)
-        with open(system_information_path, "r") as file:
-            system_information = json.load(file)
-        with open(vehicle_types_path, "r") as file:
-            vehicle_types = json.load(file)
+            # Récupération des JSON téléchargés
+            try:
+                with open(station_information_path, "r", encoding="utf-8") as file:
+                    station_information = json.load(file)
+            except FileNotFoundError:
+                    print("Fichier introuvable")
+            try:
+                with open(system_information_path, "r", encoding="utf-8") as file:
+                    system_information = json.load(file)
+            except FileNotFoundError:
+                    print("Fichier introuvable")
+    except FileNotFoundError:
+        print("Fichier introuvable")
 
     # Récupération station status
-    station_status = get_station_status(config)
+    station_status = get_station_status()
             
     system_name = system_information["data"]["name"]
 

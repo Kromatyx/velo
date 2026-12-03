@@ -2,6 +2,7 @@ import argparse
 
 from .commands.init import init
 from .commands.refresh import refresh
+from .commands.station import station
 from .commands.status import status
 from .commands.alerts import alerts
 
@@ -40,6 +41,8 @@ def main():
     elif args.commande == "refresh":
         refresh()
 
+    elif args.commande == "station":
+        station(args.action, getattr(args, "texte", None))
     elif args.commande == "status":
         status()
 

@@ -1,6 +1,5 @@
 import requests
 import yaml
-from pathlib import Path
 from velo.config import CONFIG_FILE
 
 config = ""
@@ -9,10 +8,6 @@ try:
         config = yaml.safe_load(file)
 except FileNotFoundError:
     print("Fichier introuvable")
-
-data_dir = Path(config["data"]["folder"])
-network_dir = data_dir / config['network']['name']
-network_dir.mkdir(parents=True, exist_ok=True)
 
 def get_gbfs_root():
     try:
@@ -65,4 +60,4 @@ def get_station_status():
                 print(e)
 
 if __name__ == "__main__":
-    get_station_information()
+    print("Hello")

@@ -4,6 +4,7 @@ from .commands.init import init
 from .commands.refresh import refresh
 from .commands.station import station
 from .commands.status import status
+from .commands.alerts import alerts
 
 
 def main():
@@ -24,14 +25,13 @@ def main():
     # Commande status
     commandes.add_parser("status", help="Affiche un résumé de l'état actuel du réseau")
 
-    # Commande station
-    parser_station = commandes.add_parser("station")
-    actions = parser_station.add_subparsers(dest="action", required=True)
-
-    parser_search = actions.add_parser("search")
-    parser_search.add_argument("texte")
-
-    actions.add_parser("list")
+    # Commande alerts
+    parser_alerts = commandes.add_parser(
+        "alerts",
+        help="Liste les stations en alerte",
+    )
+    parser_alerts.add_argument("--low-bikes", type=int, dest="low_bikes")
+    parser_alerts.add_argument("--low-docks", type=int, dest="low_docks")
 
     args = parser.parse_args()
 
@@ -45,6 +45,12 @@ def main():
         station(args.action, getattr(args, "texte", None))
     elif args.commande == "status":
         status()
+
+    elif args.commande == "alerts":
+        alerts(
+            low_bikes=args.low_bikes,
+            low_docks=args.low_docks,
+        )
 
 
 if __name__ == "__main__":

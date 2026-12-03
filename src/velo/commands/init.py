@@ -81,7 +81,7 @@ def init(force=False):
         config = DEFAULT_CONFIG
 
     data_dir = Path(config["data"]["folder"])
-    network_dir = data_dir / "vlille"
+    network_dir = data_dir / config['network']['name']
     network_dir.mkdir(parents=True, exist_ok=True)
     print("Dossier de données créé :", data_dir)
 

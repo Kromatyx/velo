@@ -25,6 +25,15 @@ def main():
     # Commande status
     commandes.add_parser("status", help="Affiche un résumé de l'état actuel du réseau")
 
+    # Commande station
+    parser_station = commandes.add_parser("station")
+    actions = parser_station.add_subparsers(dest="action", required=True)
+
+    parser_search = actions.add_parser("search")
+    parser_search.add_argument("texte")
+
+    actions.add_parser("list")
+
     # Commande alerts
     parser_alerts = commandes.add_parser(
         "alerts",

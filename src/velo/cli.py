@@ -3,6 +3,7 @@ import argparse
 from .commands.init import init
 from .commands.refresh import refresh
 from .commands.status import status
+from .commands.favorites import FavoritesError, favorites
 
 
 def main():
@@ -23,6 +24,13 @@ def main():
     # Commande status
     commandes.add_parser("status", help="Affiche un résumé de l'état actuel du réseau")
 
+    # Commande favorites
+    parser_favorites = commandes.add_parser(
+        "favorites", help="Affiche et gère les stations favorites"
+    )
+    parser_favorites.add_argument("action", nargs="?", choices=("add", "remove"))
+    parser_favorites.add_argument("station_id", nargs="?")
+
     args = parser.parse_args()
 
     if args.commande == "init":
@@ -33,6 +41,14 @@ def main():
 
     elif args.commande == "status":
         status()
+
+    elif args.commande == "favorites":
+        if args.action is not None and args.station_id is None:
+            parser.error(f"velo favorites {args.action} nécessite un identifiant de station")
+        try:
+            favorites(args.action, args.station_id)
+        except FavoritesError as error:
+            parser.error(str(error))
 
 
 if __name__ == "__main__":

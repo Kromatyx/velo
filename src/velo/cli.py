@@ -3,6 +3,7 @@ import argparse
 from .commands.init import init
 from .commands.refresh import refresh
 from .commands.station import station
+from .commands.status import status
 
 
 def main():
@@ -14,11 +15,14 @@ def main():
     commandes = parser.add_subparsers(dest="commande", required=True)
 
     # Commande init
-    parser_init = commandes.add_parser("init")
+    parser_init = commandes.add_parser("init", help="Initialise l'outil")
     parser_init.add_argument("--force", action="store_true")
 
     # Commande refresh
-    commandes.add_parser("refresh")
+    commandes.add_parser("refresh", help="Met à jour les données")
+
+    # Commande status
+    commandes.add_parser("status", help="Affiche un résumé de l'état actuel du réseau")
 
     # Commande station
     parser_station = commandes.add_parser("station")
@@ -39,6 +43,8 @@ def main():
 
     elif args.commande == "station":
         station(args.action, getattr(args, "texte", None))
+    elif args.commande == "status":
+        status()
 
 
 if __name__ == "__main__":

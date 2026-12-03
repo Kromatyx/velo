@@ -109,7 +109,7 @@ velo query --metric empty_rate --by station --top 5
 
 ### `velo refresh`
 
-Retélécharge les trois fichiers qui changent rarement et affiche la date de mise à jour et le nombre de stations.
+Retélécharge les trois fichiers qui changent rarement (`system_information`, `station_information` et `vehicle_types`), les enregistre dans le dossier du réseau, puis affiche la date de mise à jour fournie par le flux `station_information` et le nombre de stations.
 
 ### `velo status`
 

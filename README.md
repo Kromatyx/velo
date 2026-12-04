@@ -4,7 +4,7 @@ Outil en ligne de commande pour consulter les stations du réseau de vélos en l
 
 Projet du module *Langage Interprété* — ISEN Lille, 2026–2027.
 
-**Groupe :** RINTHARAMY Noa, LECORNET Noah, RAKOTOMAVO louis-Mathis, MICHEL Quentin
+**Groupe :** RINTHARAMY Noa, LECORNET Noah, RAKOTOMAVO Louis-Mathis, MICHEL Quentin
 
 ---
 

@@ -6,7 +6,6 @@ import requests
 
 from velo.config import load_config
 
-# Fichiers qui changent rarement (téléchargés par velo init / velo refresh)
 STATIC_FEEDS = ("system_information", "station_information", "vehicle_types")
 
 
@@ -19,7 +18,7 @@ def get_config_file():
     return load_config()
 
 
-# ---------- Téléchargement (download) ----------
+# Téléchargement
 
 # Télécharge un fichier JSON à partir de son URL
 def download_json(url):
@@ -28,14 +27,14 @@ def download_json(url):
     return response.json()
 
 
-# Télécharge gbfs.json, le fichier racine qui liste les URLs de tous les flux
+# Télécharge gbfs.json
 def download_gbfs_root(config=None):
     if config is None:
         config = get_config_file()
     return download_json(config["network"]["gbfs_url"])
 
 
-# Renvoie l'URL d'un flux (ex. "station_status") trouvée dans gbfs.json
+# Renvoie l'URL d'un flux trouvée dans gbfs.json
 def get_feed_url(gbfs_root, feed_name):
     for feed in gbfs_root["data"]["en"]["feeds"]:
         if feed["name"] == feed_name:
@@ -43,34 +42,33 @@ def get_feed_url(gbfs_root, feed_name):
     raise GbfsError(f"flux GBFS {feed_name} introuvable")
 
 
-# Télécharge un flux à partir de son nom (ex. "station_status")
+# Télécharge un flux à partir de son nom
 def download_feed(feed_name, config=None):
     gbfs_root = download_gbfs_root(config)
     return download_json(get_feed_url(gbfs_root, feed_name))
 
 
-# Télécharge l'état temps réel des stations (vélos et places disponibles)
+# Télécharge l'état temps réel des stations
 def download_station_status(config=None):
     return download_feed("station_status", config)
 
 
-# Télécharge la liste des stations (nom, position, capacité)
+# Télécharge la liste des stations
 def download_station_information(config=None):
     return download_feed("station_information", config)
 
 
-# Télécharge les infos générales du réseau (nom, opérateur...)
+# Télécharge les infos générales du réseau
 def download_system_information(config=None):
     return download_feed("system_information", config)
 
 
-# Télécharge les types de vélos du réseau
+# Télécharge les types de vehicle
 def download_vehicle_types(config=None):
     return download_feed("vehicle_types", config)
 
 
 # Télécharge les 3 fichiers statiques et les enregistre dans le dossier du réseau
-# Renvoie (nombre de stations, date de mise à jour)
 def download_static_feeds(config=None):
     if config is None:
         config = get_config_file()
@@ -92,7 +90,7 @@ def download_static_feeds(config=None):
     return len(stations), datetime.fromtimestamp(last_updated).astimezone()
 
 
-# ---------- Lecture des fichiers enregistrés (load) ----------
+# Lecture des fichiers enregistrés
 
 # Renvoie le dossier où sont enregistrés les fichiers du réseau
 def get_network_dir(config=None):
@@ -101,7 +99,7 @@ def get_network_dir(config=None):
     return Path(config["data"]["folder"]) / config["network"]["name"]
 
 
-# Lit un fichier enregistré par velo init / velo refresh (ex. "station_information")
+# Lit un fichier enregistré
 def load_feed(feed_name, config=None):
     path = get_network_dir(config) / f"{feed_name}.json"
     try:
@@ -113,17 +111,17 @@ def load_feed(feed_name, config=None):
         raise GbfsError(f"fichier invalide : {path}") from error
 
 
-# Lit la liste des stations enregistrée (station_information.json)
+# Lit station_information.json
 def load_station_information(config=None):
     return load_feed("station_information", config)
 
 
-# Lit les infos générales du réseau enregistrées (system_information.json)
+# Lit system_information.json
 def load_system_information(config=None):
     return load_feed("system_information", config)
 
 
-# Lit les types de vélos enregistrés (vehicle_types.json)
+# Lit vehicle_types.json
 def load_vehicle_types(config=None):
     return load_feed("vehicle_types", config)
 
@@ -133,7 +131,7 @@ def load_stations(config=None):
     return load_station_information(config)["data"]["stations"]
 
 
-# Renvoie l'âge en jours du plus ancien des fichiers statiques (None s'il en manque un)
+# Renvoie l'âge en jours du plus ancien des fichiers statiques
 def get_static_feeds_age_days(config=None):
     network_dir = get_network_dir(config)
     try:

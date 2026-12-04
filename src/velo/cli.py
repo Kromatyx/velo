@@ -6,6 +6,7 @@ from .commands.station import station
 from .commands.status import status
 from .commands.favorites import FavoritesError, favorites
 from .commands.alerts import alerts
+from .commands.dashboard import DashboardError, dashboard
 
 
 def main():
@@ -49,6 +50,17 @@ def main():
     parser_alerts.add_argument("--low-bikes", type=int, dest="low_bikes")
     parser_alerts.add_argument("--low-docks", type=int, dest="low_docks")
 
+    # Commande dashboard
+    parser_dashboard = commandes.add_parser(
+        "dashboard",
+        help="Affiche le tableau de bord du réseau en temps réel",
+    )
+    parser_dashboard.add_argument(
+        "--refresh",
+        type=int,
+        help="intervalle de rafraîchissement en secondes (minimum 60)",
+    )
+
     args = parser.parse_args()
 
     if args.commande == "init":
@@ -74,6 +86,11 @@ def main():
             low_bikes=args.low_bikes,
             low_docks=args.low_docks,
         )
+    elif args.commande == "dashboard":
+        try:
+            dashboard(refresh=args.refresh)
+        except DashboardError as error:
+            parser.error(str(error))
 
 
 if __name__ == "__main__":

@@ -1,24 +1,14 @@
 import requests
 
 from ..config import load_config
-from .init import download_static_feeds, save_static_feeds
+from ..gbfs import download_static_feeds
 
 
 def refresh():
     config = load_config()
     try:
-        feeds, station_count, updated_at = download_static_feeds(
-            config["network"]["gbfs_url"]
-        )
-        save_static_feeds(config["data"]["folder"], feeds)
-    except (
-        OSError,
-        OverflowError,
-        requests.RequestException,
-        ValueError,
-        KeyError,
-        TypeError,
-    ) as error:
+        station_count, updated_at = download_static_feeds(config)
+    except (OSError, OverflowError, requests.RequestException, ValueError, KeyError, TypeError) as error:
         raise SystemExit(
             f"Erreur lors de l'actualisation de {config['network']['name']} : {error}"
         ) from error

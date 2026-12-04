@@ -58,26 +58,19 @@ def get_nb_slots_avalaible(station_status):
             nb_slots_available += station["num_docks_available"]
     return nb_slots_available
 
-# Récupérer le nombre total d'emplacement de vélos
-def get_network_total_capacity(station_information):
-    network_total_capacity = 0
-    for station in station_information["data"]["stations"]:
-        network_total_capacity += station["capacity"]
-    return network_total_capacity
-
-# Récupérer le taux de remplissage des stations en pourcentage
-def get_occupancy_rate(station_status, station_information):
-    network_total_capacity = get_network_total_capacity(station_information)
+def get_occupancy_rate(station_status):
+    nb_bikes_available = get_nb_bikes_avalaible(station_status)
     nb_slots_available = get_nb_slots_avalaible(station_status)
-    return 100*nb_slots_available/network_total_capacity
+    total = nb_bikes_available + nb_slots_available
+    if total == 0:
+        return 0
+    return 100*nb_bikes_available/total
 
 def status():
     config = load_config()
     try:
-        # Fichiers enregistrés par velo init / velo refresh
         station_information = load_station_information(config)
         system_information = load_system_information(config)
-        # Etat temps réel des stations
         station_status = download_station_status(config)
     except (requests.RequestException, ValueError, KeyError, TypeError) as error:
         raise SystemExit(f"Erreur : {error}") from error
@@ -95,7 +88,7 @@ def status():
 
     nb_bikes_available = get_nb_bikes_avalaible(station_status)
     nb_slots_available = get_nb_slots_avalaible(station_status)
-    occupancy_rate = get_occupancy_rate(station_status, station_information)
+    occupancy_rate = get_occupancy_rate(station_status)
 
     print(f"{system_name} - donneés du {last_update}")
     print()

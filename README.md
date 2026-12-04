@@ -43,12 +43,42 @@ cd velo
 uv sync
 ```
 
-Cette commande crée l'environnement virtuel `.venv` et installe tout ce dont le projet a besoin.
+### Activer l'environnement virtuel
+
+`uv sync` crée le dossier `.venv` mais ne l'active pas. Une fois activé, `(velo)` s'affiche devant l'invite de commande et la commande `velo` fonctionne directement, sans `uv run` ni `uv tool install`.
+
+Windows (PowerShell) :
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Si PowerShell indique que l'exécution de scripts est désactivée, autorisez-la une fois pour votre utilisateur, puis recommencez :
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Linux / macOS :
+
+```bash
+source .venv/bin/activate
+```
+
+Dans VS Code, vous pouvez éviter cette étape : `Ctrl+Maj+P`, **Python: Select Interpreter**, puis choisissez l'interpréteur du dossier `.venv`. Les nouveaux terminaux l'activent automatiquement.
+
+Pour désactiver l'environnement :
+
+```bash
+deactivate
+```
+
+Les modifications du code sont prises en compte immédiatement, sans réinstaller.
 
 ### 4. Vérifier que ça marche
 
 ```bash
-uv run velo --help
+velo --help
 ```
 
 La liste des commandes disponibles s'affiche.
@@ -57,14 +87,14 @@ La liste des commandes disponibles s'affiche.
 
 ## Commandes disponibles
 
-Toutes les commandes se lancent avec `uv run velo ...`.
+Toutes les commandes se lancent avec `velo ...`.
 
 ### `velo init`
 
 Prépare l'outil. À lancer une seule fois après l'installation.
 
 ```bash
-uv run velo init
+velo init
 ```
 
 Crée le fichier de configuration `config.yaml` avec les valeurs par défaut (réseau V'Lille).
@@ -85,7 +115,7 @@ Consulte les stations du réseau. Deux sous-commandes.
 #### `velo station list` — lister toutes les stations
 
 ```bash
-uv run velo station list
+velo station list
 ```
 
 Affiche toutes les stations du réseau avec leur identifiant, triées par nom.
@@ -102,7 +132,7 @@ L'identifiant (colonne `ID`) identifie la station de façon unique.
 #### `velo station search <texte>` — chercher une station par son nom
 
 ```bash
-uv run velo station search gare
+velo station search gare
 ```
 
 Affiche uniquement les stations dont le nom correspond au texte donné.
@@ -124,10 +154,10 @@ Quelques exemples (mettre le motif entre guillemets si besoin) :
 
 | Commande | Résultat |
 |---|---|
-| `uv run velo station search gare` | stations dont le nom contient « gare » |
-| `uv run velo station search "^gare"` | stations dont le nom **commence** par « gare » |
-| `uv run velo station search "flandres$"` | stations dont le nom **finit** par « flandres » |
-| `uv run velo station search "gare\|vauban"` | stations contenant « gare » **ou** « vauban » |
+| `velo station search gare` | stations dont le nom contient « gare » |
+| `velo station search "^gare"` | stations dont le nom **commence** par « gare » |
+| `velo station search "flandres$"` | stations dont le nom **finit** par « flandres » |
+| `velo station search "gare\|vauban"` | stations contenant « gare » **ou** « vauban » |
 
 Cas particuliers :
 

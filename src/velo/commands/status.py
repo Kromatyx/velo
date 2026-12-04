@@ -1,10 +1,33 @@
-# WIP manque la gestion d'erreur, le logging, readme, demande de refresh, utiliser Rich & Textual peut etre, encoding utf8
+# WIP manque la gestion d'erreur, le logging, readme, utiliser Rich & Textual peut etre
 from ..config import CONFIG_FILE
 from velo.gbfs import get_station_status
 
 import yaml
 import json
 import datetime as dt
+import time
+from pathlib import Path
+
+STATIC_FEEDS = ("system_information", "station_information", "vehicle_types")
+
+# Renvoie l'âge en jours du plus ancien des trois fichiers statiques
+def get_static_feeds_age_days(network_dir):
+    try:
+        oldest = min((network_dir / f"{feed}.json").stat().st_mtime for feed in STATIC_FEEDS)
+    except FileNotFoundError:
+        return None
+    return (time.time() - oldest) / 86400
+
+# Affiche un avertissement si les fichiers statiques datent de plus de max_age_days jours
+def check_refresh_needed(network_dir, max_age_days):
+    age_days = get_static_feeds_age_days(network_dir)
+    if age_days is None:
+        print("Avertissement : données du réseau manquantes, lancez « velo refresh »")
+    elif age_days > max_age_days:
+        print(
+            f"Avertissement : les données du réseau datent de {int(age_days)} jours "
+            f"(maximum {max_age_days}), lancez « velo refresh »"
+        )
 
 def get_nb_operationals_stations(station_status):
     nb_operationals_stations = 0
@@ -108,3 +131,7 @@ def status():
     print(f"            vides {nb_empty_stations:<4}            pleines {nb_full_stations}")
     print(f"Vélos       disponilbes {nb_bikes_available:<5}     places libres {nb_slots_available}")
     print(f"            taux de remplissage {round(occupancy_rate)}%")
+
+    # Demande de refresh si les fichiers qui changent rarement sont trop vieux
+    network_dir = Path(config["data"]["folder"]) / config["network"]["name"]
+    check_refresh_needed(network_dir, config["refresh"]["max_age_days"])

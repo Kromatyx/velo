@@ -34,13 +34,13 @@ def main():
     parser_favorites.add_argument("action", nargs="?", choices=("add", "remove"))
     parser_favorites.add_argument("station_id", nargs="?")
     # Commande station
-    parser_station = commandes.add_parser("station")
-    actions = parser_station.add_subparsers(dest="action", required=True)
+    parser_station = commandes.add_parser("station", help="Consulter les stations du réseau")
+    actions = parser_station.add_subparsers(dest="action",required=True,title="actions",metavar="{search,list}")
 
-    parser_search = actions.add_parser("search")
-    parser_search.add_argument("texte")
+    parser_search = actions.add_parser("search", help="Chercher une station par son nom (expression régulière)")
+    parser_search.add_argument("texte", help="texte ou expression régulière à chercher (ex : gare, ^gare, \"gare|vauban\")")
 
-    actions.add_parser("list")
+    actions.add_parser("list", help="Lister toutes les stations avec leur identifiant")
 
     # Commande alerts
     parser_alerts = commandes.add_parser(

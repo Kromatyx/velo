@@ -1,10 +1,9 @@
 import json
-from pathlib import Path
 
 import requests
 
 from ..config import CONFIG_DIR, load_config
-from .status import get_station_status
+from ..gbfs import GbfsError, download_station_status, load_stations
 
 FAVORITES_FILE = CONFIG_DIR / "favorites.json"
 MAX_FAVORITES = 10
@@ -39,24 +38,10 @@ def _save_favorites(favorites):
 
 
 def _load_stations(config):
-    station_file = (
-        Path(config["data"]["folder"])
-        / config["network"]["name"]
-        / "station_information.json"
-    )
     try:
-        station_information = json.loads(station_file.read_text(encoding="utf-8"))
-    except FileNotFoundError as error:
-        raise FavoritesError(
-            "Catalogue de stations absent. Lancez d'abord `velo init`."
-        ) from error
-    except json.JSONDecodeError as error:
-        raise FavoritesError(f"Catalogue de stations invalide : {station_file}") from error
-
-    stations = station_information.get("data", {}).get("stations")
-    if not isinstance(stations, list):
-        raise FavoritesError(f"Catalogue de stations invalide : {station_file}")
-    return stations
+        return load_stations(config)
+    except (GbfsError, KeyError, TypeError) as error:
+        raise FavoritesError(str(error)) from error
 
 
 def add_favorite(station_id):
@@ -103,8 +88,8 @@ def show_favorites():
     }
 
     try:
-        status_data = get_station_status(config)
-    except requests.RequestException as error:
+        status_data = download_station_status(config)
+    except (requests.RequestException, ValueError) as error:
         raise FavoritesError(f"Impossible de récupérer l'état des stations : {error}") from error
 
     if not isinstance(status_data, dict) or not isinstance(

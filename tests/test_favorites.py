@@ -81,7 +81,7 @@ class FavoritesTests(unittest.TestCase):
         output = io.StringIO()
         with (
             patch.object(favorites_module, "load_config", return_value=self.config),
-            patch.object(favorites_module, "get_station_status", return_value=status_data),
+            patch.object(favorites_module, "download_station_status", return_value=status_data),
             contextlib.redirect_stdout(output),
         ):
             favorites_module.show_favorites()

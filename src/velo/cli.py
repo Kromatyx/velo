@@ -4,6 +4,7 @@ from .commands.init import init
 from .commands.refresh import refresh
 from .commands.station import station
 from .commands.status import status
+from .commands.favorites import FavoritesError, favorites
 from .commands.alerts import alerts
 
 
@@ -25,6 +26,12 @@ def main():
     # Commande status
     commandes.add_parser("status", help="Affiche un résumé de l'état actuel du réseau")
 
+    # Commande favorites
+    parser_favorites = commandes.add_parser(
+        "favorites", help="Affiche et gère les stations favorites"
+    )
+    parser_favorites.add_argument("action", nargs="?", choices=("add", "remove"))
+    parser_favorites.add_argument("station_id", nargs="?")
     # Commande station
     parser_station = commandes.add_parser("station")
     actions = parser_station.add_subparsers(dest="action", required=True)
@@ -55,6 +62,13 @@ def main():
     elif args.commande == "status":
         status()
 
+    elif args.commande == "favorites":
+        if args.action is not None and args.station_id is None:
+            parser.error(f"velo favorites {args.action} nécessite un identifiant de station")
+        try:
+            favorites(args.action, args.station_id)
+        except FavoritesError as error:
+            parser.error(str(error))
     elif args.commande == "alerts":
         alerts(
             low_bikes=args.low_bikes,

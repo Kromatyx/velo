@@ -1,84 +1,10 @@
 import datetime as dt
-import re
-from pathlib import Path
 
 import requests
 
 from ..config import DEFAULT_CONFIG, load_config
+from ..gbfs import download_station_status, load_stations
 from ..models import Alerts, Station, StationStatus
-
-
-def _find_feed_url(index, feed_name):
-    def visit(value):
-        if isinstance(value, dict):
-            if value.get("name") == feed_name and isinstance(value.get("url"), str):
-                return value["url"]
-            for child in value.values():
-                url = visit(child)
-                if url:
-                    return url
-        elif isinstance(value, list):
-            for child in value:
-                url = visit(child)
-                if url:
-                    return url
-        return None
-
-    return visit(index)
-
-
-def get_station_status(config):
-    """Télécharge et valide le statut actuel des stations."""
-    response = requests.get(config["network"]["gbfs_url"], timeout=10)
-    response.raise_for_status()
-    index = response.json()
-
-    station_status_url = _find_feed_url(index, "station_status")
-    if not station_status_url:
-        raise ValueError("flux GBFS station_status manquant")
-
-    response = requests.get(station_status_url, timeout=10)
-    response.raise_for_status()
-    payload = response.json()
-
-    stations = payload.get("data", {}).get("stations")
-    last_updated = payload.get("last_updated")
-    if not isinstance(stations, list):
-        raise ValueError("réponse station_status invalide")
-    if isinstance(last_updated, bool) or not isinstance(last_updated, (int, float)):
-        raise ValueError("date last_updated invalide dans station_status")
-
-    return payload
-
-
-def _network_directory(config):
-    data_folder = Path(config["data"]["folder"])
-    network_name = str(config["network"]["name"])
-    candidates = [
-        data_folder / "vlille",
-        data_folder / network_name,
-        data_folder / re.sub(r"[^A-Za-z0-9_-]+", "-", network_name).strip("-").lower(),
-    ]
-    for candidate in candidates:
-        if candidate.is_dir():
-            return candidate
-    return candidates[0]
-
-
-def _load_station_information(config):
-    path = _network_directory(config) / "station_information.json"
-    try:
-        import json
-
-        with path.open("r", encoding="utf-8") as file:
-            payload = json.load(file)
-    except (OSError, json.JSONDecodeError) as error:
-        raise ValueError(f"impossible de lire {path}: {error}") from error
-
-    stations = payload.get("data", {}).get("stations")
-    if not isinstance(stations, list):
-        raise ValueError("réponse station_information invalide")
-    return payload
 
 
 def _build_station(station_data):
@@ -163,10 +89,9 @@ def calculate_alerts(config, station_status_payload, low_bikes, low_docks):
     if isinstance(last_updated, bool) or not isinstance(last_updated, (int, float)):
         raise ValueError("date last_updated invalide dans station_status")
 
-    station_information = _load_station_information(config)
     station_by_id = {
         str(raw["station_id"]): _build_station(raw)
-        for raw in station_information["data"]["stations"]
+        for raw in load_stations(config)
     }
 
     timestamp = dt.datetime.fromtimestamp(
@@ -218,7 +143,7 @@ def get_alerts(config, low_bikes=None, low_docks=None):
     if not isinstance(low_docks, int) or isinstance(low_docks, bool) or low_docks < 0:
         raise ValueError("alerts.low_docks ne peut pas être négatif")
 
-    payload = get_station_status(config)
+    payload = download_station_status(config)
     return calculate_alerts(config, payload, low_bikes, low_docks)
 
 

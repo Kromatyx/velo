@@ -1,19 +1,13 @@
-import json
 import re
-from pathlib import Path
-from ..config import load_config
+
+from ..gbfs import GbfsError, load_stations
 
 
 def lire_stations():
-    fichier = Path(load_config()["data"]["folder"]) / "vlille" / "station_information.json"
-
-    if not fichier.exists():
-        raise SystemExit("Erreur : stations introuvables. Lancez 'velo refresh'.")
-
-    with open(fichier, "r", encoding="utf-8") as file:
-        donnees = json.load(file)
-
-    return donnees["data"]["stations"]
+    try:
+        return load_stations()
+    except GbfsError as error:
+        raise SystemExit(f"Erreur : {error}") from error
 
 def afficher(stations):
     """Affiche les stations triées par nom."""

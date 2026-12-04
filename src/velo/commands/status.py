@@ -1,26 +1,20 @@
-# WIP manque la gestion d'erreur, le logging, readme, utiliser Rich & Textual peut etre
-from ..config import CONFIG_FILE
-from velo.gbfs import get_station_status
-
-import yaml
-import json
+# WIP manque le logging, readme, utiliser Rich & Textual peut etre
 import datetime as dt
-import time
-from pathlib import Path
 
-STATIC_FEEDS = ("system_information", "station_information", "vehicle_types")
+import requests
 
-# Renvoie l'âge en jours du plus ancien des trois fichiers statiques
-def get_static_feeds_age_days(network_dir):
-    try:
-        oldest = min((network_dir / f"{feed}.json").stat().st_mtime for feed in STATIC_FEEDS)
-    except FileNotFoundError:
-        return None
-    return (time.time() - oldest) / 86400
+from ..config import load_config
+from ..gbfs import (
+    download_station_status,
+    get_static_feeds_age_days,
+    load_station_information,
+    load_system_information,
+)
 
 # Affiche un avertissement si les fichiers statiques datent de plus de max_age_days jours
-def check_refresh_needed(network_dir, max_age_days):
-    age_days = get_static_feeds_age_days(network_dir)
+def check_refresh_needed(config):
+    max_age_days = config["refresh"]["max_age_days"]
+    age_days = get_static_feeds_age_days(config)
     if age_days is None:
         print("Avertissement : données du réseau manquantes, lancez « velo refresh »")
     elif age_days > max_age_days:
@@ -78,38 +72,16 @@ def get_occupancy_rate(station_status, station_information):
     return 100*nb_slots_available/network_total_capacity
 
 def status():
-    # Fichiers jsons du réseau
-    station_information = ""
-    system_information = ""
-    station_status = ""
-
-    # Ouverture fichier de conifg local
+    config = load_config()
     try:
-        with open(CONFIG_FILE, "r", encoding="utf-8") as file:
-            config = yaml.safe_load(file)
-            # Chemins vers les datas locales téléchargées par velo init
-            DATA_PATH = (config["data"]["folder"])
+        # Fichiers enregistrés par velo init / velo refresh
+        station_information = load_station_information(config)
+        system_information = load_system_information(config)
+        # Etat temps réel des stations
+        station_status = download_station_status(config)
+    except (requests.RequestException, ValueError, KeyError, TypeError) as error:
+        raise SystemExit(f"Erreur : {error}") from error
 
-            station_information_path = DATA_PATH + "/" + config["network"]["name"] + "/station_information.json"
-            system_information_path = DATA_PATH + "/" + config["network"]["name"] + "/system_information.json"
-
-            # Récupération des JSON téléchargés
-            try:
-                with open(station_information_path, "r", encoding="utf-8") as file:
-                    station_information = json.load(file)
-            except FileNotFoundError:
-                    print("Fichier introuvable")
-            try:
-                with open(system_information_path, "r", encoding="utf-8") as file:
-                    system_information = json.load(file)
-            except FileNotFoundError:
-                    print("Fichier introuvable")
-    except FileNotFoundError:
-        print("Fichier introuvable")
-
-    # Récupération station status
-    station_status = get_station_status()
-            
     system_name = system_information["data"]["name"]
 
     timestamp = station_status["last_updated"]
@@ -133,5 +105,4 @@ def status():
     print(f"            taux de remplissage {round(occupancy_rate)}%")
 
     # Demande de refresh si les fichiers qui changent rarement sont trop vieux
-    network_dir = Path(config["data"]["folder"]) / config["network"]["name"]
-    check_refresh_needed(network_dir, config["refresh"]["max_age_days"])
+    check_refresh_needed(config)

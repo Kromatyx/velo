@@ -7,6 +7,9 @@ from .commands.status import status
 from .commands.favorites import FavoritesError, favorites
 from .commands.alerts import alerts
 from .commands.dashboard import DashboardError, dashboard
+from .commands.collect import collect
+from .commands.history import history
+from .commands.query import GROUPS, METRICS, query
 
 
 def main():
@@ -61,6 +64,34 @@ def main():
         help="intervalle de rafraîchissement en secondes (minimum 60)",
     )
 
+    # Commandes collect, history et query
+    parser_collect = commandes.add_parser(
+        "collect", help="Enregistre l'état du réseau à intervalle régulier"
+    )
+    parser_collect.add_argument("--interval", type=int)
+    collect_stop = parser_collect.add_mutually_exclusive_group()
+    collect_stop.add_argument("--duration")
+    collect_stop.add_argument("--until")
+    collect_stop.add_argument("--once", action="store_true")
+
+    parser_history = commandes.add_parser(
+        "history", help="Affiche les périodes et relevés enregistrés"
+    )
+    parser_history.add_argument("--from", dest="from_value")
+    parser_history.add_argument("--to", dest="to_value")
+
+    parser_query = commandes.add_parser("query", help="Analyse l'historique enregistré")
+    parser_query.add_argument("--metric", nargs="+", required=True, choices=METRICS)
+    parser_query.add_argument("--date")
+    parser_query.add_argument("--from", dest="from_value")
+    parser_query.add_argument("--to", dest="to_value")
+    parser_query.add_argument("--period", type=int, nargs="+", dest="period_numbers")
+    parser_query.add_argument("--days")
+    parser_query.add_argument("--hours")
+    parser_query.add_argument("--station", dest="station_id")
+    parser_query.add_argument("--by", choices=GROUPS)
+    parser_query.add_argument("--top", type=int)
+
     args = parser.parse_args()
 
     if args.commande == "init":
@@ -90,6 +121,37 @@ def main():
         try:
             dashboard(refresh=args.refresh)
         except DashboardError as error:
+            parser.error(str(error))
+    elif args.commande == "collect":
+        try:
+            collect(
+                interval=args.interval,
+                duration=args.duration,
+                until=args.until,
+                once=args.once,
+            )
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    elif args.commande == "history":
+        try:
+            history(from_value=args.from_value, to_value=args.to_value)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    elif args.commande == "query":
+        try:
+            query(
+                args.metric,
+                date_value=args.date,
+                from_value=args.from_value,
+                to_value=args.to_value,
+                period_numbers=args.period_numbers,
+                days=args.days,
+                hours=args.hours,
+                station_id=args.station_id,
+                by=args.by,
+                top=args.top,
+            )
+        except (OSError, ValueError) as error:
             parser.error(str(error))
 
 

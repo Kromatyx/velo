@@ -2,14 +2,15 @@ import requests
 import yaml
 from velo.config import CONFIG_FILE
 
-config = ""
-try:
-    with open(CONFIG_FILE, "r") as file:
-        config = yaml.safe_load(file)
-except FileNotFoundError:
-    print("Fichier introuvable")
+def get_config_file():
+    try:
+        with open(CONFIG_FILE, "r") as file:
+            config = yaml.safe_load(file)
+            return config
+    except FileNotFoundError:
+        print("Fichier introuvable")
 
-def get_gbfs_root():
+def get_gbfs_root(config):
     try:
         gbfs_root = requests.get(config["network"]["gbfs_url"], timeout=10)
         gbfs_root.raise_for_status()

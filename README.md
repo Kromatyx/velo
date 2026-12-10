@@ -53,6 +53,14 @@ velo --help
 
 La liste des commandes disponibles s'affiche.
 
+> **En cas d'erreur** (`command not found: velo`, ou « velo n'est pas reconnu… » sous Windows) : le dossier où uv installe les outils n'est pas encore dans le `PATH`. Lancez :
+>
+> ```bash
+> uv tool update-shell
+> ```
+>
+> puis fermez et rouvrez le terminal, et relancez `velo --help`.
+
 ### 5. Premier lancement
 
 ```bash
@@ -354,19 +362,19 @@ Prochaine actualisation dans 00:54
 
 L'écran comporte quatre parties :
 
-| Partie | Contenu |
-|---|---|
-| En-tête | nom du réseau, date et heure des données, temps restant avant la prochaine actualisation |
-| Réseau | les mêmes statistiques que `velo status` |
+| Partie  | Contenu                                                                                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| En-tête | nom du réseau, date et heure des données, temps restant avant la prochaine actualisation                                                                     |
+| Réseau  | les mêmes statistiques que `velo status`                                                                                                                     |
 | Favoris | les stations de `velo favorites`, avec l'évolution du nombre de vélos et de places libres depuis la dernière actualisation (par exemple `9 (+0)`, `12 (-3)`) |
-| Alertes | les mêmes alertes que `velo alerts`, pour toutes les stations du réseau |
+| Alertes | les mêmes alertes que `velo alerts`, pour toutes les stations du réseau                                                                                      |
 
 Le tableau de bord réutilise les fonctions de `status`, `favorites` et `alerts` : les chiffres sont donc toujours identiques à ceux de ces commandes.
 
 Option :
 
-| Option | Effet | Valeur par défaut |
-|---|---|---|
+| Option               | Effet                                        | Valeur par défaut                                 |
+| -------------------- | -------------------------------------------- | ------------------------------------------------- |
 | `--refresh SECONDES` | durée entre deux actualisations (minimum 60) | `dashboard.refresh_seconds` de `config.yaml` (60) |
 
 Les seuils des alertes sont ceux de `alerts.low_bikes` et `alerts.low_docks` dans `config.yaml`.
@@ -400,13 +408,13 @@ Un **relevé** est l'état de toutes les stations à un instant donné. Chaque r
 
 Options :
 
-| Option                       | Effet                                                         | Valeur par défaut                                |
-| ---------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
-| (aucune)                     | La collecte tourne jusqu'à Ctrl+C.                            |                                                  |
-| `--interval SECONDES`        | secondes entre deux relevés (minimum 60)                      | `collect.interval_seconds` de `config.yaml` (120) |
-| `--duration DUREE`           | arrêt automatique après une durée                             |                                                  |
-| `--until "AAAA-MM-JJ HH:MM"` | arrêt automatique à une date et une heure (dans le futur)     |                                                  |
-| `--once`                     | un seul relevé, puis arrêt                                    |                                                  |
+| Option                       | Effet                                                     | Valeur par défaut                                 |
+| ---------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| (aucune)                     | La collecte tourne jusqu'à Ctrl+C.                        |                                                   |
+| `--interval SECONDES`        | secondes entre deux relevés (minimum 60)                  | `collect.interval_seconds` de `config.yaml` (120) |
+| `--duration DUREE`           | arrêt automatique après une durée                         |                                                   |
+| `--until "AAAA-MM-JJ HH:MM"` | arrêt automatique à une date et une heure (dans le futur) |                                                   |
+| `--once`                     | un seul relevé, puis arrêt                                |                                                   |
 
 `--duration`, `--until` et `--once` ne peuvent pas être combinés. La durée s'écrit avec les unités `h`, `m` et `s` (`30s`, `15m`, `3h`, `1h30m`) ; un nombre seul est compté en **secondes** (`--duration 60` = une minute).
 
@@ -418,13 +426,13 @@ Stockage :
 
 Cas particuliers :
 
-| Situation                                                         | Comportement                                                                                         |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Situation                                                                                       | Comportement                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | V'Lille n'a pas publié de nouvelles données depuis le dernier relevé (`last_updated` identique) | Le relevé n'est pas enregistré une seconde fois (« Relevé ignoré : last_updated est inchangé »). |
-| Erreur réseau ou données invalides                                | L'erreur est journalisée et la collecte réessaie au relevé suivant, sans s'arrêter.                  |
-| Ctrl+C pendant la collecte                                        | La collecte s'arrête proprement et affiche quand même le bilan.                                     |
-| Aucun nouveau relevé pendant la collecte                          | Le bilan l'indique.                                                                                  |
-| `--duration` plus courte que l'intervalle                         | Un seul relevé est pris (le suivant tomberait après la fin).                                         |
+| Erreur réseau ou données invalides                                                              | L'erreur est journalisée et la collecte réessaie au relevé suivant, sans s'arrêter.              |
+| Ctrl+C pendant la collecte                                                                      | La collecte s'arrête proprement et affiche quand même le bilan.                                  |
+| Aucun nouveau relevé pendant la collecte                                                        | Le bilan l'indique.                                                                              |
+| `--duration` plus courte que l'intervalle                                                       | Un seul relevé est pris (le suivant tomberait après la fin).                                     |
 
 ---
 
@@ -461,18 +469,18 @@ Une période ne dépend donc ni des fichiers ni des commandes lancées : un fich
 
 Options :
 
-| Option              | Effet                                        |
-| ------------------- | -------------------------------------------- |
-| `--from AAAA-MM-JJ` | ne garde que les relevés à partir de ce jour |
+| Option              | Effet                                             |
+| ------------------- | ------------------------------------------------- |
+| `--from AAAA-MM-JJ` | ne garde que les relevés à partir de ce jour      |
 | `--to AAAA-MM-JJ`   | ne garde que les relevés jusqu'à ce jour (inclus) |
 
 Cas particuliers :
 
-| Situation                                | Comportement                                            |
-| ---------------------------------------- | ------------------------------------------------------- |
-| Aucun relevé (ou aucun entre les dates)  | Un message l'indique et invite à lancer `velo collect`. |
-| Date invalide, ou `--from` après `--to`  | Message d'erreur clair, sans trace Python.              |
-| Ligne mal formée dans un fichier CSV     | La ligne est ignorée, avec un avertissement.            |
+| Situation                               | Comportement                                            |
+| --------------------------------------- | ------------------------------------------------------- |
+| Aucun relevé (ou aucun entre les dates) | Un message l'indique et invite à lancer `velo collect`. |
+| Date invalide, ou `--from` après `--to` | Message d'erreur clair, sans trace Python.              |
+| Ligne mal formée dans un fichier CSV    | La ligne est ignorée, avec un avertissement.            |
 
 ---
 
@@ -512,24 +520,24 @@ Sans `--station` ni `--by`, les métriques portent sur l'ensemble des stations (
 
 Sélection des relevés (options combinables) :
 
-| Option                     | Effet                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| (aucune)                   | tout l'historique                                                                        |
-| `--date AAAA-MM-JJ`        | un seul jour                                                                             |
-| `--from`, `--to`           | un intervalle : `AAAA-MM-JJ` ou `"AAAA-MM-JJ HH:MM"` ; une date seule pour `--to` inclut toute la journée |
-| `--period N [N ...]`       | une ou plusieurs périodes, par leur numéro dans `velo history`                           |
-| `--days JOURS`             | `weekdays` (lundi-vendredi), `weekend`, ou une liste séparée par des virgules (`lundi,mercredi` ou `mon,wed`) |
-| `--hours DEBUT-FIN`        | une plage horaire, par exemple `7-9` (de 7 h 00 à 8 h 59)                                |
-| `--station ID`             | une seule station (identifiant de `velo station search`)                                 |
+| Option               | Effet                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| (aucune)             | tout l'historique                                                                                             |
+| `--date AAAA-MM-JJ`  | un seul jour                                                                                                  |
+| `--from`, `--to`     | un intervalle : `AAAA-MM-JJ` ou `"AAAA-MM-JJ HH:MM"` ; une date seule pour `--to` inclut toute la journée     |
+| `--period N [N ...]` | une ou plusieurs périodes, par leur numéro dans `velo history`                                                |
+| `--days JOURS`       | `weekdays` (lundi-vendredi), `weekend`, ou une liste séparée par des virgules (`lundi,mercredi` ou `mon,wed`) |
+| `--hours DEBUT-FIN`  | une plage horaire, par exemple `7-9` (de 7 h 00 à 8 h 59)                                                     |
+| `--station ID`       | une seule station (identifiant de `velo station search`)                                                      |
 
 `--date` ne peut pas être combiné avec `--from` ou `--to`.
 
 Regroupement et classement :
 
-| Option       | Effet                                                                          |
-| ------------ | ------------------------------------------------------------------------------ |
+| Option        | Effet                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------- |
 | `--by GROUPE` | une ligne par `station`, `hour` (heure), `weekday` (jour de la semaine) ou `day` (date) |
-| `--top N`    | n'affiche que les N premières lignes                                           |
+| `--top N`     | n'affiche que les N premières lignes                                                    |
 
 Les résultats sont triés par la première métrique demandée, de la plus grande à la plus petite valeur.
 
@@ -540,11 +548,11 @@ Données manquantes :
 
 Cas particuliers :
 
-| Situation                                              | Comportement                                                                      |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Aucune donnée sur la sélection                         | Message d'erreur listant les périodes disponibles, code de sortie non nul.        |
-| Numéro de période inconnu                              | Message d'erreur listant les périodes disponibles.                                |
-| Option invalide (date, jours, plage horaire, `--top`)  | Message d'erreur clair, sans trace Python.                                        |
+| Situation                                                     | Comportement                                                                    |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Aucune donnée sur la sélection                                | Message d'erreur listant les périodes disponibles, code de sortie non nul.      |
+| Numéro de période inconnu                                     | Message d'erreur listant les périodes disponibles.                              |
+| Option invalide (date, jours, plage horaire, `--top`)         | Message d'erreur clair, sans trace Python.                                      |
 | Noms des stations indisponibles (`velo refresh` jamais lancé) | Un avertissement s'affiche et les stations sont désignées par leur identifiant. |
 
 ---
@@ -579,10 +587,9 @@ velo/
 └── tests/                  # tests pytest
 ```
 
-| Dossier / fichier | Rôle |
-|---|---|
-| `commands/` | Affichage et appel des fonctions : une commande par fichier |
-| `gbfs.py` | Lecture des données de l'API, isolée dans un seul module |
-| `models.py`, `history.py` | Objets et calculs réutilisés par plusieurs commandes |
-| `tests/` | Tests automatiques, avec des données préparées à la main (l'API est simulée) |
-
+| Dossier / fichier         | Rôle                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `commands/`               | Affichage et appel des fonctions : une commande par fichier                  |
+| `gbfs.py`                 | Lecture des données de l'API, isolée dans un seul module                     |
+| `models.py`, `history.py` | Objets et calculs réutilisés par plusieurs commandes                         |
+| `tests/`                  | Tests automatiques, avec des données préparées à la main (l'API est simulée) |

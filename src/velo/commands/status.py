@@ -94,7 +94,7 @@ def status():
     print()
     print(f"Stations    en service {nb_operationals_stations:<4}/{nb_stations_total:4}  hors service: {nb_non_operationals_stations}")
     print(f"            vides {nb_empty_stations:<4}            pleines {nb_full_stations}")
-    print(f"Vélos       disponilbes {nb_bikes_available:<5}     places libres {nb_slots_available}")
+    print(f"Vélos       disponibles {nb_bikes_available:<5}     places libres {nb_slots_available}")
     print(f"            taux de remplissage {round(occupancy_rate)}%")
 
     # Demande de refresh si les fichiers qui changent rarement sont trop vieux

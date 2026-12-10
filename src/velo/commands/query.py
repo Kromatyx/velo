@@ -266,7 +266,7 @@ def query(
         f"{snapshot_count} relevé(s)"
     )
     if has_gaps:
-        print("Avertissement : la sélection comporte des interruptions.")
+        logger.warning("la sélection comporte des interruptions.")
     print()
     header = f"{'Groupe':<28}" + "".join(f"{metric:>16}" for metric in metrics)
     print(f"{header}{'Relevés':>12}")

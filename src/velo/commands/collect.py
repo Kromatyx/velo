@@ -120,7 +120,6 @@ def collect(
         if stop_at <= datetime.now().astimezone():
             raise ValueError("--until doit être une date future")
 
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     started_at = time.monotonic()
     existing_snapshots = load_snapshots(config)
     previous_timestamp = (
@@ -144,7 +143,7 @@ def collect(
                 KeyError,
                 TypeError,
             ) as error:
-                logger.error("Échec du relevé ; nouvelle tentative : %s", error)
+                logger.warning("échec du relevé, nouvelle tentative : %s", error)
                 if once:
                     time.sleep(interval)
                     continue

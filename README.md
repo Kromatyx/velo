@@ -169,6 +169,51 @@ Cas particuliers :
 
 ---
 
+## Configuration invalide et journalisation
+
+### Validation de `config.yaml`
+
+La configuration est lue et vérifiée au démarrage de chaque commande :
+
+- un réglage **absent** prend la valeur par défaut du code ;
+- un réglage **invalide** (par exemple `collect.interval_seconds: 30`) arrête la commande avec un message qui nomme le réglage :
+
+```
+Erreur : configuration invalide : collect.interval_seconds doit être un entier supérieur ou égal à 60 (valeur actuelle : 30)
+Corrigez config.yaml ou recréez-le avec « velo init --force ».
+```
+
+### Journalisation
+
+Les messages de suivi (actions effectuées, avertissements, erreurs) passent par le module `logging` et vont à deux endroits :
+
+| Destination | Format |
+|---|---|
+| Console | message court, précédé de `Avertissement :` ou `Erreur :` |
+| Fichier `velo.log` dans le dossier de données (`~/.local/share/velo/velo.log`) | date, niveau, module, message |
+
+Les résultats des commandes (tableaux, résumés, bilan de collecte) restent affichés avec `print`.
+Le fichier est limité à 1 Mo ; les 3 précédents sont gardés (`velo.log.1` à `velo.log.3`).
+
+Le niveau se règle dans `config.yaml` :
+
+```yaml
+logging:
+  level: INFO   # DEBUG, INFO, WARNING, ERROR ou CRITICAL
+```
+
+| Niveau | Exemples de messages |
+|---|---|
+| `DEBUG` | fichiers lus, URL téléchargées, commande lancée |
+| `INFO` | configuration créée, données mises à jour, relevé enregistré |
+| `WARNING` | données à rafraîchir, téléchargement échoué (la collecte réessaie), ligne CSV ignorée |
+| `ERROR` | erreur qui arrête la commande (code de sortie 1) |
+
+Une erreur n'affiche jamais de trace Python. Une erreur inattendue (un bug) écrit sa trace complète dans `velo.log` seulement.
+Dans `velo dashboard`, les erreurs réseau sont affichées dans le tableau et écrites dans `velo.log`, mais pas répétées dans la console.
+
+---
+
 ## Développement
 
 ```bash
@@ -181,7 +226,8 @@ Organisation du code :
 ```
 src/velo/
 ├── cli.py        # lecture des commandes tapées (argparse)
-├── config.py     # lecture et création de config.yaml
+├── config.py     # lecture, validation et création de config.yaml
+├── log.py        # journalisation (console + fichier velo.log)
 └── commands/     # un fichier par commande
     ├── init.py
     └── station.py

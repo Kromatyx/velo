@@ -10,14 +10,12 @@ def lire_stations():
         raise SystemExit(str(error)) from error
 
 def afficher(stations):
-    """Affiche les stations triées par nom."""
     print("ID     Station")
     for s in sorted(stations, key=lambda s: s["name"]):
         print(f"{s['station_id']:<6} {s['name']}")
 
 
 def station(action, texte=None):
-    """Commande `velo station list` ou `velo station search <texte>`."""
     stations = lire_stations()
 
     if action == "list":

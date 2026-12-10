@@ -548,3 +548,41 @@ Cas particuliers :
 | Noms des stations indisponibles (`velo refresh` jamais lancé) | Un avertissement s'affiche et les stations sont désignées par leur identifiant. |
 
 ---
+
+## Organisation du projet
+
+```
+velo/
+├── pyproject.toml          # configuration du projet et déclaration de la commande velo
+├── .python-version         # version de Python utilisée
+├── .gitignore
+├── src/
+│   └── velo/
+│       ├── __init__.py
+│       ├── cli.py          # lecture des commandes tapées (argparse) et appel de la bonne commande
+│       ├── config.py       # lecture, création et validation de config.yaml
+│       ├── gbfs.py         # seul module qui télécharge et lit les données GBFS
+│       ├── models.py       # objets partagés par toutes les commandes (stations, relevés...)
+│       ├── history.py      # calcul des périodes de collecte
+│       ├── log.py          # configuration des messages de suivi (logging)
+│       └── commands/       # un fichier par commande
+│           ├── init.py
+│           ├── refresh.py
+│           ├── status.py
+│           ├── station.py
+│           ├── favorites.py
+│           ├── alerts.py
+│           ├── dashboard.py
+│           ├── collect.py
+│           ├── history.py
+│           └── query.py
+└── tests/                  # tests pytest
+```
+
+| Dossier / fichier | Rôle |
+|---|---|
+| `commands/` | Affichage et appel des fonctions : une commande par fichier |
+| `gbfs.py` | Lecture des données de l'API, isolée dans un seul module |
+| `models.py`, `history.py` | Objets et calculs réutilisés par plusieurs commandes |
+| `tests/` | Tests automatiques, avec des données préparées à la main (l'API est simulée) |
+

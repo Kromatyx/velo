@@ -2,7 +2,7 @@
 
 Outil en ligne de commande pour consulter les stations du réseau de vélos en libre-service **V'Lille**, à partir des données ouvertes GBFS publiées par la Métropole Européenne de Lille et Ilévia.
 
-Projet du module *Langage Interprété* — ISEN Lille, 2026–2027.
+Projet du module _Langage Interprété_ — ISEN Lille, 2026–2027.
 
 **Groupe :** RINTHARAMY Noa, LECORNET Noah, RAKOTOMAVO Louis-Mathis, MICHEL Quentin
 
@@ -30,50 +30,20 @@ Fermez puis rouvrez le terminal, et vérifiez que uv est bien installé :
 uv --version
 ```
 
-### 2. Importer le projet depuis GitHub
+### 2. Récupérer le projet depuis GitHub
 
 ```bash
-git clone <https://github.com/Kromatyx/velo>
+git clone https://github.com/Kromatyx/velo
 cd velo
 ```
 
-### 3. Installer les dépendances
+### 3. Installer l'outil
+
+Depuis le dossier `velo` :
 
 ```bash
-uv sync
+uv tool install .
 ```
-
-### Activer l'environnement virtuel
-
-`uv sync` crée le dossier `.venv` mais ne l'active pas. Une fois activé, `(velo)` s'affiche devant l'invite de commande et la commande `velo` fonctionne directement, sans `uv run` ni `uv tool install`.
-
-Windows (PowerShell) :
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Si PowerShell indique que l'exécution de scripts est désactivée, autorisez-la une fois pour votre utilisateur, puis recommencez :
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-Linux / macOS :
-
-```bash
-source .venv/bin/activate
-```
-
-Dans VS Code, vous pouvez éviter cette étape : `Ctrl+Maj+P`, **Python: Select Interpreter**, puis choisissez l'interpréteur du dossier `.venv`. Les nouveaux terminaux l'activent automatiquement.
-
-Pour désactiver l'environnement :
-
-```bash
-deactivate
-```
-
-Les modifications du code sont prises en compte immédiatement, sans réinstaller.
 
 ### 4. Vérifier que ça marche
 
@@ -82,6 +52,28 @@ velo --help
 ```
 
 La liste des commandes disponibles s'affiche.
+
+### 5. Premier lancement
+
+```bash
+velo init
+```
+
+Crée la configuration et le dossier de données, et vérifie la connexion avec V'Lille (voir [`velo init`](#velo-init)).
+
+### Mettre à jour ou désinstaller
+
+Après un `git pull`, réinstallez l'outil pour prendre en compte les modifications :
+
+```bash
+uv tool install --reinstall .
+```
+
+Pour le désinstaller :
+
+```bash
+uv tool uninstall velo
+```
 
 ---
 
@@ -99,10 +91,10 @@ velo init
 
 Crée le fichier de configuration `config.yaml` avec les valeurs par défaut (réseau V'Lille).
 
-| Option | Effet |
-|---|---|
-| (aucune) | Crée la configuration. Si elle existe déjà, elle n'est pas modifiée. |
-| `--force` | Remplace la configuration existante par celle par défaut. |
+| Option    | Effet                                                                |
+| --------- | -------------------------------------------------------------------- |
+| (aucune)  | Crée la configuration. Si elle existe déjà, elle n'est pas modifiée. |
+| `--force` | Remplace la configuration existante par celle par défaut.            |
 
 Emplacement du fichier : `~/.config/velo/config.yaml` (sous Windows : `C:\Users\<nom>\.config\velo\config.yaml`).
 
@@ -118,11 +110,11 @@ velo refresh
 
 Retélécharge depuis V'Lille les trois fichiers suivants et les enregistre dans le dossier de données du réseau :
 
-| Fichier | Contenu |
-|---|---|
+| Fichier                    | Contenu                                                   |
+| -------------------------- | --------------------------------------------------------- |
 | `station_information.json` | liste des stations (identifiant, nom, position, capacité) |
-| `system_information.json` | informations sur le réseau |
-| `vehicle_types.json` | types de vélos |
+| `system_information.json`  | informations sur le réseau                                |
+| `vehicle_types.json`       | types de vélos                                            |
 
 Les adresses de ces fichiers ne sont pas écrites dans le code : elles sont lues dans le fichier `gbfs.json` du réseau, dont l'adresse est dans `config.yaml` (`network.gbfs_url`).
 
@@ -132,6 +124,7 @@ Les adresses de ces fichiers ne sont pas écrites dans le code : elles sont lues
 $ velo refresh
 V'Lille mis à jour le 10/12/2026 à 08:20 (268 stations)
 ```
+
 ---
 
 ### `velo status`
@@ -152,22 +145,22 @@ Vélos      disponibles 1987   places libres 3094
 
 L'état des stations est retéléchargé à chaque lancement : la date affichée est celle des données (`last_updated`), pas celle de votre ordinateur.
 
-| Information | Définition |
-|---|---|
-| En service | station installée, qui loue et qui reçoit des vélos (`is_installed`, `is_renting` et `is_returning` vrais) |
-| Hors service | au moins l'un de ces trois champs est faux |
-| Vide | station en service sans aucun vélo disponible |
-| Pleine | station en service sans aucune place libre |
-| Taux de remplissage | vélos disponibles / (vélos disponibles + places libres) |
+| Information         | Définition                                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| En service          | station installée, qui loue et qui reçoit des vélos (`is_installed`, `is_renting` et `is_returning` vrais) |
+| Hors service        | au moins l'un de ces trois champs est faux                                                                 |
+| Vide                | station en service sans aucun vélo disponible                                                              |
+| Pleine              | station en service sans aucune place libre                                                                 |
+| Taux de remplissage | vélos disponibles / (vélos disponibles + places libres)                                                    |
 
 Une station hors service n'est pas comptée comme vide ou pleine.
 
 Cas particuliers :
 
-| Situation | Comportement |
-|---|---|
+| Situation                                                                           | Comportement                                                                     |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Fichiers de `velo refresh` absents ou plus anciens que `refresh.max_age_days` jours | Un avertissement invite à lancer `velo refresh`, le résumé s'affiche quand même. |
-| Problème réseau ou données invalides | Message d'erreur clair, sans trace Python, et code de sortie non nul. |
+| Problème réseau ou données invalides                                                | Message d'erreur clair, sans trace Python, et code de sortie non nul.            |
 
 ---
 
@@ -215,20 +208,20 @@ La recherche utilise une **expression régulière** :
 
 Quelques exemples (mettre le motif entre guillemets si besoin) :
 
-| Commande | Résultat |
-|---|---|
-| `velo station search gare` | stations dont le nom contient « gare » |
-| `velo station search "^gare"` | stations dont le nom **commence** par « gare » |
-| `velo station search "flandres$"` | stations dont le nom **finit** par « flandres » |
-| `velo station search "gare\|vauban"` | stations contenant « gare » **ou** « vauban » |
+| Commande                             | Résultat                                        |
+| ------------------------------------ | ----------------------------------------------- |
+| `velo station search gare`           | stations dont le nom contient « gare »          |
+| `velo station search "^gare"`        | stations dont le nom **commence** par « gare »  |
+| `velo station search "flandres$"`    | stations dont le nom **finit** par « flandres » |
+| `velo station search "gare\|vauban"` | stations contenant « gare » **ou** « vauban »   |
 
 Cas particuliers :
 
-| Situation | Comportement |
-|---|---|
-| Aucune station ne correspond | Un message l'indique. |
-| Expression invalide (par exemple `(`) | Message d'erreur clair, sans trace Python. |
-| Données des stations absentes | Message d'erreur invitant à les télécharger. |
+| Situation                             | Comportement                                 |
+| ------------------------------------- | -------------------------------------------- |
+| Aucune station ne correspond          | Un message l'indique.                        |
+| Expression invalide (par exemple `(`) | Message d'erreur clair, sans trace Python.   |
+| Données des stations absentes         | Message d'erreur invitant à les télécharger. |
 
 ---
 
@@ -265,10 +258,10 @@ velo favorites remove 33
 
 Erreurs possibles (message clair, code de sortie non nul) :
 
-| Commande | Cas d'erreur |
-|---|---|
-| `add` | identifiant inconnu, station déjà en favori, ou liste pleine (10 favoris) |
-| `remove` | station absente des favoris |
+| Commande | Cas d'erreur                                                              |
+| -------- | ------------------------------------------------------------------------- |
+| `add`    | identifiant inconnu, station déjà en favori, ou liste pleine (10 favoris) |
+| `remove` | station absente des favoris                                               |
 
 Les favoris sont enregistrés dans un fichier géré par l'outil (dans le dossier de données), et non dans `config.yaml`.
 
@@ -296,19 +289,19 @@ Pleine ou presque (15)  2 Universite Catholique (1 place), 18 Voltaire (2 places
 
 Types d'alertes :
 
-| Alerte | Définition |
-|---|---|
-| Hors service | station dont `is_installed`, `is_renting` ou `is_returning` est faux |
-| Vide ou presque vide | station en service dont le nombre de vélos est inférieur ou égal au seuil |
+| Alerte                   | Définition                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| Hors service             | station dont `is_installed`, `is_renting` ou `is_returning` est faux              |
+| Vide ou presque vide     | station en service dont le nombre de vélos est inférieur ou égal au seuil         |
 | Pleine ou presque pleine | station en service dont le nombre de places libres est inférieur ou égal au seuil |
 
 Le nombre entre parenthèses est le nombre de vélos (ou de places libres) de la station. Une station hors service n'est signalée qu'une fois : elle n'apparaît pas une seconde fois comme vide ou pleine.
 
 Options :
 
-| Option | Effet | Valeur par défaut |
-|---|---|---|
-| `--low-bikes N` | seuil « presque vide » pour cette exécution | `alerts.low_bikes` de `config.yaml` (2) |
+| Option          | Effet                                         | Valeur par défaut                       |
+| --------------- | --------------------------------------------- | --------------------------------------- |
+| `--low-bikes N` | seuil « presque vide » pour cette exécution   | `alerts.low_bikes` de `config.yaml` (2) |
 | `--low-docks N` | seuil « presque pleine » pour cette exécution | `alerts.low_docks` de `config.yaml` (2) |
 
 L'ordre de priorité est toujours : l'option donnée à la commande, sinon la valeur de `config.yaml`, sinon la valeur par défaut du code.
@@ -316,23 +309,3 @@ L'ordre de priorité est toujours : l'option donnée à la commande, sinon la va
 S'il n'y a aucune alerte, la commande l'indique. En cas de problème réseau, un message d'erreur clair s'affiche et la commande se termine avec un code de sortie non nul.
 
 ---
-
-## Développement
-
-```bash
-uv run pytest        # lancer les tests
-uv run ruff check    # vérifier le style du code
-```
-
-Organisation du code :
-
-```
-src/velo/
-├── cli.py        # lecture des commandes tapées (argparse)
-├── config.py     # lecture et création de config.yaml
-└── commands/     # un fichier par commande
-    ├── init.py
-    └── station.py
-tests/
-```
-

@@ -310,7 +310,8 @@ def dashboard(refresh=None):
                 AttributeError,
             ) as error:
                 warning = f"actualisation impossible : {error}"
-                logger.warning(warning)
+                # Fichier de log seulement : l'écran l'affiche déjà dans le tableau
+                logger.warning(warning, extra={"file_only": True})
 
             if last_data is None:
                 statistics, favorites, alerts = None, [], None

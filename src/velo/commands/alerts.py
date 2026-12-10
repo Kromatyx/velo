@@ -70,7 +70,7 @@ def _build_status(raw_status):
     if last_reported is None:
         last_reported = dt.datetime.now().timestamp()
     if isinstance(last_reported, bool) or not isinstance(last_reported, (int, float)):
-        raise ValueError("date last_reported invalide")  # noqa: TRY004
+        raise ValueError("date last_reported invalide")
 
     return StationStatus(
         station_id=station_id,
@@ -87,7 +87,7 @@ def calculate_alerts(config, station_status_payload, low_bikes, low_docks):
     """Calcule les alertes sans les afficher."""
     last_updated = station_status_payload.get("last_updated")
     if isinstance(last_updated, bool) or not isinstance(last_updated, (int, float)):
-        raise ValueError("date last_updated invalide dans station_status")  # noqa: TRY004
+        raise ValueError("date last_updated invalide dans station_status")
 
     station_by_id = {
         str(raw["station_id"]): _build_station(raw)

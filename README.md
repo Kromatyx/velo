@@ -371,6 +371,11 @@ Option :
 
 Les seuils des alertes sont ceux de `alerts.low_bikes` et `alerts.low_docks` dans `config.yaml`.
 
+Pour quitter le tableau de bord, appuyez sur **Ctrl+C**.
+
+En cas d'erreur réseau pendant une actualisation, le tableau de bord conserve les dernières données affichées et signale le problème, au lieu de s'arrêter.
+
+---
 
 
 ## Organisation du projet
@@ -410,8 +415,3 @@ velo/
 | `models.py`, `history.py` | Objets et calculs réutilisés par plusieurs commandes |
 | `tests/` | Tests automatiques, avec des données préparées à la main (l'API est simulée) |
 
-Pour quitter le tableau de bord, appuyez sur **Ctrl+C**.
-
-En cas d'erreur réseau pendant une actualisation, le tableau de bord conserve les dernières données affichées et signale le problème, au lieu de s'arrêter.
-
----

@@ -2,7 +2,7 @@
 
 Outil en ligne de commande pour consulter les stations du réseau de vélos en libre-service **V'Lille**, à partir des données ouvertes GBFS publiées par la Métropole Européenne de Lille et Ilévia.
 
-Projet du module _Langage Interprété_ — ISEN Lille, 2026–2027.
+Projet du module _Langage Interprété_ - ISEN Lille, 2026–2027.
 
 **Groupe :** RINTHARAMY Noa, LECORNET Noah, RAKOTOMAVO Louis-Mathis, MICHEL Quentin
 

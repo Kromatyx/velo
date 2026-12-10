@@ -108,6 +108,69 @@ Emplacement du fichier : `~/.config/velo/config.yaml` (sous Windows : `C:\Users\
 
 ---
 
+### `velo refresh`
+
+Met à jour les données du réseau qui changent rarement.
+
+```bash
+velo refresh
+```
+
+Retélécharge depuis V'Lille les trois fichiers suivants et les enregistre dans le dossier de données du réseau :
+
+| Fichier | Contenu |
+|---|---|
+| `station_information.json` | liste des stations (identifiant, nom, position, capacité) |
+| `system_information.json` | informations sur le réseau |
+| `vehicle_types.json` | types de vélos |
+
+Les adresses de ces fichiers ne sont pas écrites dans le code : elles sont lues dans le fichier `gbfs.json` du réseau, dont l'adresse est dans `config.yaml` (`network.gbfs_url`).
+
+À la fin, la commande affiche la date de la mise à jour et le nombre de stations.
+
+```
+$ velo refresh
+V'Lille mis à jour le 10/12/2026 à 08:20 (268 stations)
+```
+---
+
+### `velo status`
+
+Affiche un résumé de l'état actuel du réseau.
+
+```bash
+velo status
+```
+
+```
+V'Lille - données du 23/11/2026 à 10:25
+Stations   en service 263 / 268   hors service 5
+           vides 15   pleines 5
+Vélos      disponibles 1987   places libres 3094
+           taux de remplissage 39 %
+```
+
+L'état des stations est retéléchargé à chaque lancement : la date affichée est celle des données (`last_updated`), pas celle de votre ordinateur.
+
+| Information | Définition |
+|---|---|
+| En service | station installée, qui loue et qui reçoit des vélos (`is_installed`, `is_renting` et `is_returning` vrais) |
+| Hors service | au moins l'un de ces trois champs est faux |
+| Vide | station en service sans aucun vélo disponible |
+| Pleine | station en service sans aucune place libre |
+| Taux de remplissage | vélos disponibles / (vélos disponibles + places libres) |
+
+Une station hors service n'est pas comptée comme vide ou pleine.
+
+Cas particuliers :
+
+| Situation | Comportement |
+|---|---|
+| Fichiers de `velo refresh` absents ou plus anciens que `refresh.max_age_days` jours | Un avertissement invite à lancer `velo refresh`, le résumé s'affiche quand même. |
+| Problème réseau ou données invalides | Message d'erreur clair, sans trace Python, et code de sortie non nul. |
+
+---
+
 ### `velo station`
 
 Consulte les stations du réseau. Deux sous-commandes.
@@ -166,6 +229,91 @@ Cas particuliers :
 | Aucune station ne correspond | Un message l'indique. |
 | Expression invalide (par exemple `(`) | Message d'erreur clair, sans trace Python. |
 | Données des stations absentes | Message d'erreur invitant à les télécharger. |
+
+---
+
+### `velo favorites`
+
+Gère une liste de stations choisies par l'utilisateur (10 au maximum) et affiche leur état. Aucune station n'est ajoutée automatiquement : un favori n'apparaît dans la liste que si vous l'avez ajouté vous-même avec `velo favorites add`.
+
+#### `velo favorites` : afficher l'état des favoris
+
+```bash
+velo favorites
+```
+
+```
+ID  Station        Vélos  Places
+33  Port de Lille  10     14
+```
+
+L'état des stations est téléchargé à chaque lancement. Sans favori, la commande explique comment en ajouter.
+
+#### `velo favorites add <id>` : ajouter une station
+
+```bash
+velo favorites add 33
+```
+
+L'identifiant se trouve avec `velo station search` ou `velo station list`.
+
+#### `velo favorites remove <id>` : retirer une station
+
+```bash
+velo favorites remove 33
+```
+
+Erreurs possibles (message clair, code de sortie non nul) :
+
+| Commande | Cas d'erreur |
+|---|---|
+| `add` | identifiant inconnu, station déjà en favori, ou liste pleine (10 favoris) |
+| `remove` | station absente des favoris |
+
+Les favoris sont enregistrés dans un fichier géré par l'outil (dans le dossier de données), et non dans `config.yaml`.
+
+---
+
+### `velo alerts`
+
+Affiche les stations à problème, classées par type.
+
+```bash
+velo alerts
+velo alerts --low-bikes 5
+velo alerts --low-docks 3
+```
+
+```
+V'Lille - alertes du 10/12/2026 à 08:34
+
+Hors service (4)        178 La Fileuse, 224 Centre Nautique, 266 Mairie de Quartier Ouest, 269 Delory Barbieux
+
+Vide ou presque (57)    5 Massena (0), 6 Republique Beaux Arts (0), 7 Place de Strasbourg (2), ...
+
+Pleine ou presque (15)  2 Universite Catholique (1 place), 18 Voltaire (2 places), 19 Rue Royale (0 places), ...
+```
+
+Types d'alertes :
+
+| Alerte | Définition |
+|---|---|
+| Hors service | station dont `is_installed`, `is_renting` ou `is_returning` est faux |
+| Vide ou presque vide | station en service dont le nombre de vélos est inférieur ou égal au seuil |
+| Pleine ou presque pleine | station en service dont le nombre de places libres est inférieur ou égal au seuil |
+
+Le nombre entre parenthèses est le nombre de vélos (ou de places libres) de la station. Une station hors service n'est signalée qu'une fois : elle n'apparaît pas une seconde fois comme vide ou pleine.
+
+Options :
+
+| Option | Effet | Valeur par défaut |
+|---|---|---|
+| `--low-bikes N` | seuil « presque vide » pour cette exécution | `alerts.low_bikes` de `config.yaml` (2) |
+| `--low-docks N` | seuil « presque pleine » pour cette exécution | `alerts.low_docks` de `config.yaml` (2) |
+
+L'ordre de priorité est toujours : l'option donnée à la commande, sinon la valeur de `config.yaml`, sinon la valeur par défaut du code.
+
+S'il n'y a aucune alerte, la commande l'indique. En cas de problème réseau, un message d'erreur clair s'affiche et la commande se termine avec un code de sortie non nul.
 
 ---
 

@@ -7,7 +7,7 @@ def lire_stations():
     try:
         return load_stations()
     except GbfsError as error:
-        raise SystemExit(f"Erreur : {error}") from error
+        raise SystemExit(str(error)) from error
 
 def afficher(stations):
     print("ID     Station")
@@ -25,7 +25,7 @@ def station(action, texte=None):
         try:
             motif = re.compile(texte, re.IGNORECASE)
         except re.error:
-            raise SystemExit(f"Erreur : expression régulière invalide : {texte}")
+            raise SystemExit(f"expression régulière invalide : {texte}") from None
 
         trouvees = [s for s in stations if motif.search(s["name"])]
 

@@ -1,15 +1,24 @@
 import argparse
+import logging
 
+from .commands.alerts import alerts
+from .commands.collect import collect
+from .commands.dashboard import DashboardError, dashboard
+from .commands.favorites import FavoritesError, favorites
+from .commands.history import history
 from .commands.init import init
+from .commands.query import GROUPS, METRICS, query
 from .commands.refresh import refresh
 from .commands.station import station
 from .commands.status import status
-from .commands.favorites import FavoritesError, favorites
-from .commands.alerts import alerts
-from .commands.dashboard import DashboardError, dashboard
-from .commands.collect import collect
-from .commands.history import history
-from .commands.query import GROUPS, METRICS, query
+from .config import DEFAULT_CONFIG, ConfigError, load_config, validate_config
+from .gbfs import GbfsError
+from .log import setup_logging
+
+logger = logging.getLogger(__name__)
+
+# Erreurs « prévues » : un message clair suffit, sans trace d'exception
+USER_ERRORS = (ConfigError, GbfsError, FavoritesError, DashboardError, OSError, ValueError)
 
 
 def main():
@@ -94,6 +103,47 @@ def main():
 
     args = parser.parse_args()
 
+    # 1. Journalisation provisoire (valeurs par défaut) pour pouvoir signaler
+    #    une configuration invalide ; 2. lecture et validation de config.yaml ;
+    #    3. journalisation définitive avec le niveau et le dossier de l'utilisateur.
+    setup_logging(DEFAULT_CONFIG)
+    try:
+        config = load_config()
+        validate_config(config)
+    except ConfigError as error:
+        if args.commande == "init" and args.force:
+            # init --force va justement remplacer la configuration invalide
+            logger.warning("configuration invalide remplacée : %s", error)
+            config = DEFAULT_CONFIG
+        else:
+            logger.error("configuration invalide : %s", error)
+            logger.info("Corrigez config.yaml ou recréez-le avec « velo init --force ».")
+            raise SystemExit(1) from None
+    setup_logging(config)
+    logger.debug("commande : %s", vars(args))
+
+    try:
+        run(parser, args)
+    except SystemExit as exit_:
+        # Une commande qui s'arrête avec SystemExit("message")
+        if isinstance(exit_.code, str):
+            logger.error(exit_.code)
+            raise SystemExit(1) from None
+        raise
+    except USER_ERRORS as error:
+        logger.error(error)
+        raise SystemExit(1) from None
+    except KeyboardInterrupt:
+        logger.info("Interrompu.")
+        raise SystemExit(130) from None
+    except Exception:
+        # Bug : message court à l'écran, trace complète dans velo.log
+        logger.exception("erreur inattendue, détails dans le fichier de log")
+        raise SystemExit(1) from None
+
+
+def run(parser, args):
+    """Lance la commande demandée ; les erreurs sont gérées par main()."""
     if args.commande == "init":
         init(force=args.force)
 
@@ -108,51 +158,36 @@ def main():
     elif args.commande == "favorites":
         if args.action is not None and args.station_id is None:
             parser.error(f"velo favorites {args.action} nécessite un identifiant de station")
-        try:
-            favorites(args.action, args.station_id)
-        except FavoritesError as error:
-            parser.error(str(error))
+        favorites(args.action, args.station_id)
     elif args.commande == "alerts":
         alerts(
             low_bikes=args.low_bikes,
             low_docks=args.low_docks,
         )
     elif args.commande == "dashboard":
-        try:
-            dashboard(refresh=args.refresh)
-        except DashboardError as error:
-            parser.error(str(error))
+        dashboard(refresh=args.refresh)
     elif args.commande == "collect":
-        try:
-            collect(
-                interval=args.interval,
-                duration=args.duration,
-                until=args.until,
-                once=args.once,
-            )
-        except (OSError, ValueError) as error:
-            parser.error(str(error))
+        collect(
+            interval=args.interval,
+            duration=args.duration,
+            until=args.until,
+            once=args.once,
+        )
     elif args.commande == "history":
-        try:
-            history(from_value=args.from_value, to_value=args.to_value)
-        except (OSError, ValueError) as error:
-            parser.error(str(error))
+        history(from_value=args.from_value, to_value=args.to_value)
     elif args.commande == "query":
-        try:
-            query(
-                args.metric,
-                date_value=args.date,
-                from_value=args.from_value,
-                to_value=args.to_value,
-                period_numbers=args.period_numbers,
-                days=args.days,
-                hours=args.hours,
-                station_id=args.station_id,
-                by=args.by,
-                top=args.top,
-            )
-        except (OSError, ValueError) as error:
-            parser.error(str(error))
+        query(
+            args.metric,
+            date_value=args.date,
+            from_value=args.from_value,
+            to_value=args.to_value,
+            period_numbers=args.period_numbers,
+            days=args.days,
+            hours=args.hours,
+            station_id=args.station_id,
+            by=args.by,
+            top=args.top,
+        )
 
 
 if __name__ == "__main__":

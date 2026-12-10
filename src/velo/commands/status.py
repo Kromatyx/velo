@@ -1,4 +1,3 @@
-# WIP readme, utiliser Rich & Textual peut etre
 import datetime as dt
 import logging
 

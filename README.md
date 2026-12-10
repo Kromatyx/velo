@@ -313,3 +313,238 @@ L'ordre de priorité est toujours : l'option donnée à la commande, sinon la va
 S'il n'y a aucune alerte, la commande l'indique. En cas de problème réseau, un message d'erreur clair s'affiche et la commande se termine avec un code de sortie non nul.
 
 ---
+
+### `velo dashboard`
+
+Affiche un tableau de bord du réseau, mis à jour automatiquement.
+
+```bash
+velo dashboard
+velo dashboard --refresh 120
+```
+
+```
+╔══════════════════════ Tableau de bord vélo ══════════════════════╗
+║ V'Lille • données du 10/12/2026 à 09:02 • prochaine actualisation dans 01:00 ║
+╚═════════════════════════ Ctrl+C pour quitter ═══════════════════╝
+╭──────────────────────────── Réseau ────────────────────────────╮
+│   Indicateur                                           Valeur   │
+│   Stations en service                               264 / 268   │
+│   Stations hors service                                     4   │
+│   Stations vides                                           25   │
+│   Stations pleines                                          6   │
+│   Vélos disponibles                                      2002   │
+│   Places libres                                          3089   │
+│   Taux de remplissage                                    38 %   │
+╰─────────────────────────────────────────────────────────────────╯
+╭──────────────────────────── Favoris ────────────────────────────╮
+│   ID   Station          Vélos disponibles   Places libres       │
+│   33   Port de Lille               9 (+0)         15 (+0)       │
+│ Évolution depuis la dernière actualisation entre parenthèses.   │
+╰─────────────────────────────────────────────────────────────────╯
+╭──────────────────────────── Alertes ────────────────────────────╮
+│   Type              Station                  Disponibilité      │
+│   Hors service      Centre Nautique                      —      │
+│   Vide ou presque   Massena                      1 vélo(s)      │
+│   Pleine ou presque Universite Catholique  0 place(s) libre(s)  │
+│   ...                                                           │
+╰─────────────────────────────────────────────────────────────────╯
+Prochaine actualisation dans 00:54
+```
+
+L'écran comporte quatre parties :
+
+| Partie | Contenu |
+|---|---|
+| En-tête | nom du réseau, date et heure des données, temps restant avant la prochaine actualisation |
+| Réseau | les mêmes statistiques que `velo status` |
+| Favoris | les stations de `velo favorites`, avec l'évolution du nombre de vélos et de places libres depuis la dernière actualisation (par exemple `9 (+0)`, `12 (-3)`) |
+| Alertes | les mêmes alertes que `velo alerts`, pour toutes les stations du réseau |
+
+Le tableau de bord réutilise les fonctions de `status`, `favorites` et `alerts` : les chiffres sont donc toujours identiques à ceux de ces commandes.
+
+Option :
+
+| Option | Effet | Valeur par défaut |
+|---|---|---|
+| `--refresh SECONDES` | durée entre deux actualisations (minimum 60) | `dashboard.refresh_seconds` de `config.yaml` (60) |
+
+Les seuils des alertes sont ceux de `alerts.low_bikes` et `alerts.low_docks` dans `config.yaml`.
+
+Pour quitter le tableau de bord, appuyez sur **Ctrl+C**.
+
+En cas d'erreur réseau pendant une actualisation, le tableau de bord conserve les dernières données affichées et signale le problème, au lieu de s'arrêter.
+
+---
+
+### `velo collect`
+
+Enregistre l'état de toutes les stations du réseau à intervalle régulier. L'outil n'est pas fait pour tourner en permanence : lancez la collecte sur les créneaux que vous voulez étudier.
+
+```bash
+velo collect
+velo collect --duration 3h
+velo collect --until "2026-12-11 10:00"
+velo collect --once
+velo collect --interval 300 --duration 1h30m
+```
+
+```
+$ velo collect --duration 2m --interval 60
+Relevé du 2026-12-10T09:29:04+01:00 enregistré (267 stations)
+Relevé du 2026-12-10T09:30:04+01:00 enregistré (267 stations)
+Collecte terminée : 2 relevé(s), du 10/12/2026 09:29:04 au 10/12/2026 09:30:04.
+```
+
+Un **relevé** est l'état de toutes les stations à un instant donné. Chaque relevé s'affiche au moment où il est enregistré, et un bilan s'affiche à la fin : nombre de relevés, date du premier et du dernier. Les dates sont celles des données V'Lille (`last_updated`), pas celles de votre ordinateur.
+
+Options :
+
+| Option                       | Effet                                                         | Valeur par défaut                                |
+| ---------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| (aucune)                     | La collecte tourne jusqu'à Ctrl+C.                            |                                                  |
+| `--interval SECONDES`        | secondes entre deux relevés (minimum 60)                      | `collect.interval_seconds` de `config.yaml` (120) |
+| `--duration DUREE`           | arrêt automatique après une durée                             |                                                  |
+| `--until "AAAA-MM-JJ HH:MM"` | arrêt automatique à une date et une heure (dans le futur)     |                                                  |
+| `--once`                     | un seul relevé, puis arrêt                                    |                                                  |
+
+`--duration`, `--until` et `--once` ne peuvent pas être combinés. La durée s'écrit avec les unités `h`, `m` et `s` (`30s`, `15m`, `3h`, `1h30m`) ; un nombre seul est compté en **secondes** (`--duration 60` = une minute).
+
+Stockage :
+
+- Un fichier CSV par jour, nommé d'après la date du relevé (`AAAA-MM-JJ.csv`), dans le dossier `history` du réseau (par défaut `~/.local/share/velo/V'Lille/history/`).
+- Plusieurs collectes le même jour écrivent dans le même fichier ; une collecte qui passe minuit continue dans le fichier du jour suivant.
+- Chaque ligne correspond à une station dans un relevé : `timestamp`, `station_id`, `bikes`, `docks`, `is_installed`, `is_renting`, `is_returning`, `last_reported`.
+
+Cas particuliers :
+
+| Situation                                                         | Comportement                                                                                         |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| V'Lille n'a pas publié de nouvelles données depuis le dernier relevé (`last_updated` identique) | Le relevé n'est pas enregistré une seconde fois (« Relevé ignoré : last_updated est inchangé »). |
+| Erreur réseau ou données invalides                                | L'erreur est journalisée et la collecte réessaie au relevé suivant, sans s'arrêter.                  |
+| Ctrl+C pendant la collecte                                        | La collecte s'arrête proprement et affiche quand même le bilan.                                     |
+| Aucun nouveau relevé pendant la collecte                          | Le bilan l'indique.                                                                                  |
+| `--duration` plus courte que l'intervalle                         | Un seul relevé est pris (le suivant tomberait après la fin).                                         |
+
+---
+
+### `velo history`
+
+Affiche ce qui a été collecté : les périodes de collecte, numérotées de la plus ancienne à la plus récente.
+
+```bash
+velo history
+velo history --from 2026-12-01 --to 2026-12-10
+```
+
+```
+$ velo history
+Historique V'Lille : 3 période(s), 186 relevé(s)
+
+#   Début                 Fin                   Durée         Relevés
+1   08/12/2026 07:15  08/12/2026 10:15  3 h 00        91
+2   09/12/2026 07:14  09/12/2026 08:44  1 h 30        46
+3   10/12/2026 09:21  10/12/2026 10:57  1 h 36        49
+```
+
+Pour chaque période : son début, sa fin, sa durée et son nombre de relevés. Le numéro de la période (colonne `#`) est celui à donner à `velo query --period`.
+
+**Qu'est-ce qu'une période ?** Une suite de relevés sans interruption. Deux relevés consécutifs appartiennent à la même période si leur écart est **inférieur à trois fois l'intervalle de collecte** (`collect.interval_seconds`, soit 3 × 120 s = 6 minutes par défaut). Au-delà, une nouvelle période commence.
+
+Pourquoi trois fois l'intervalle :
+
+- un ou deux relevés peuvent manquer sans qu'il y ait vraiment d'interruption : erreur réseau ponctuelle, ou V'Lille qui n'a pas mis à jour ses données entre deux relevés (le relevé est alors ignoré) ;
+- avec un seuil de 2 × l'intervalle, un seul relevé manqué couperait la période en deux ;
+- avec un seuil plus grand, deux collectes lancées à quelques minutes d'écart seraient fusionnées alors qu'il manque des données entre les deux.
+
+Une période ne dépend donc ni des fichiers ni des commandes lancées : un fichier peut contenir plusieurs périodes, une période peut s'étendre sur deux fichiers (collecte qui passe minuit), et deux collectes lancées à moins de 6 minutes d'écart forment une seule période.
+
+Options :
+
+| Option              | Effet                                        |
+| ------------------- | -------------------------------------------- |
+| `--from AAAA-MM-JJ` | ne garde que les relevés à partir de ce jour |
+| `--to AAAA-MM-JJ`   | ne garde que les relevés jusqu'à ce jour (inclus) |
+
+Cas particuliers :
+
+| Situation                                | Comportement                                            |
+| ---------------------------------------- | ------------------------------------------------------- |
+| Aucun relevé (ou aucun entre les dates)  | Un message l'indique et invite à lancer `velo collect`. |
+| Date invalide, ou `--from` après `--to`  | Message d'erreur clair, sans trace Python.              |
+| Ligne mal formée dans un fichier CSV     | La ligne est ignorée, avec un avertissement.            |
+
+---
+
+### `velo query`
+
+Analyse l'historique enregistré par `velo collect` : calcule une ou plusieurs métriques sur une sélection de relevés.
+
+```bash
+velo query --metric empty_rate
+velo query --metric avg_bikes avg_docks --station 33
+velo query --metric empty_rate --days weekdays --hours 7-9 --by station --top 3
+velo query --metric full_rate --period 1 2 --by hour
+```
+
+```
+$ velo query --metric empty_rate avg_bikes --by station --top 3
+Données : périodes 1 - 12 relevé(s)
+
+Groupe                            empty_rate       avg_bikes     Relevés
+Alsace                                 100 %            0.00          12
+Artois                                 100 %            0.00          12
+Centre Nautique                        100 %            0.00          12
+```
+
+La première ligne indique les périodes utilisées et le nombre de relevés pris en compte. La colonne `Relevés` donne ce nombre pour chaque ligne du résultat.
+
+Métriques (`--metric`, obligatoire, une ou plusieurs) :
+
+| Métrique     | Définition                                                  |
+| ------------ | ----------------------------------------------------------- |
+| `avg_bikes`  | nombre moyen de vélos disponibles                           |
+| `avg_docks`  | nombre moyen de places libres                               |
+| `empty_rate` | proportion des relevés où la station n'a aucun vélo         |
+| `full_rate`  | proportion des relevés où la station n'a aucune place libre |
+
+Sans `--station` ni `--by`, les métriques portent sur l'ensemble des stations (ligne `Réseau`).
+
+Sélection des relevés (options combinables) :
+
+| Option                     | Effet                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| (aucune)                   | tout l'historique                                                                        |
+| `--date AAAA-MM-JJ`        | un seul jour                                                                             |
+| `--from`, `--to`           | un intervalle : `AAAA-MM-JJ` ou `"AAAA-MM-JJ HH:MM"` ; une date seule pour `--to` inclut toute la journée |
+| `--period N [N ...]`       | une ou plusieurs périodes, par leur numéro dans `velo history`                           |
+| `--days JOURS`             | `weekdays` (lundi-vendredi), `weekend`, ou une liste séparée par des virgules (`lundi,mercredi` ou `mon,wed`) |
+| `--hours DEBUT-FIN`        | une plage horaire, par exemple `7-9` (de 7 h 00 à 8 h 59)                                |
+| `--station ID`             | une seule station (identifiant de `velo station search`)                                 |
+
+`--date` ne peut pas être combiné avec `--from` ou `--to`.
+
+Regroupement et classement :
+
+| Option       | Effet                                                                          |
+| ------------ | ------------------------------------------------------------------------------ |
+| `--by GROUPE` | une ligne par `station`, `hour` (heure), `weekday` (jour de la semaine) ou `day` (date) |
+| `--top N`    | n'affiche que les N premières lignes                                           |
+
+Les résultats sont triés par la première métrique demandée, de la plus grande à la plus petite valeur.
+
+Données manquantes :
+
+- Les résultats ne portent que sur les relevés réellement enregistrés : les interruptions ne sont jamais comblées ni estimées.
+- Si la sélection s'étend sur plusieurs périodes, un avertissement le signale (« la sélection comporte des interruptions »).
+
+Cas particuliers :
+
+| Situation                                              | Comportement                                                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Aucune donnée sur la sélection                         | Message d'erreur listant les périodes disponibles, code de sortie non nul.        |
+| Numéro de période inconnu                              | Message d'erreur listant les périodes disponibles.                                |
+| Option invalide (date, jours, plage horaire, `--top`)  | Message d'erreur clair, sans trace Python.                                        |
+| Noms des stations indisponibles (`velo refresh` jamais lancé) | Un avertissement s'affiche et les stations sont désignées par leur identifiant. |
+
+---

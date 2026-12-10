@@ -37,9 +37,9 @@ def _calculate_statistics(stations, payload):
         raise ValueError("réponse station_status invalide") from error
 
     if not isinstance(statuses, list):
-        raise ValueError("réponse station_status invalide")
+        raise ValueError("réponse station_status invalide")  # noqa: TRY004
     if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)):
-        raise ValueError("date last_updated invalide dans station_status")
+        raise ValueError("date last_updated invalide dans station_status")  # noqa: TRY004
 
     operational = [status for status in statuses if _is_operational(status)]
     capacity = sum(

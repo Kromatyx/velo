@@ -31,7 +31,7 @@ def parse_duration(value: str) -> int:
 
 def _validate_snapshot(payload: dict) -> tuple[datetime, list[dict]]:
     if not isinstance(payload, dict):
-        raise ValueError("réponse station_status invalide")
+        raise ValueError("réponse station_status invalide")  # noqa: TRY004
     timestamp = payload.get("last_updated")
     if (
         isinstance(timestamp, bool)
@@ -53,7 +53,7 @@ def _validate_snapshot(payload: dict) -> tuple[datetime, list[dict]]:
                 raise ValueError(f"{field} invalide dans station_status")
         for field in ("is_installed", "is_renting", "is_returning"):
             if not isinstance(status.get(field), bool):
-                raise ValueError(f"{field} invalide dans station_status")
+                raise ValueError(f"{field} invalide dans station_status")  # noqa: TRY004
         reported = status.get("last_reported")
         if reported is not None and (
             isinstance(reported, bool) or not isinstance(reported, (int, float))

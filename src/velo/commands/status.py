@@ -1,5 +1,5 @@
-# WIP manque le logging, readme, utiliser Rich & Textual peut etre
 import datetime as dt
+import logging
 
 import requests
 
@@ -11,16 +11,19 @@ from ..gbfs import (
     load_system_information,
 )
 
+logger = logging.getLogger(__name__)
+
 # Affiche un avertissement si les fichiers statiques datent de plus de max_age_days jours
 def check_refresh_needed(config):
     max_age_days = config["refresh"]["max_age_days"]
     age_days = get_static_feeds_age_days(config)
     if age_days is None:
-        print("Avertissement : données du réseau manquantes, lancez « velo refresh »")
+        logger.warning("données du réseau manquantes, lancez « velo refresh »")
     elif age_days > max_age_days:
-        print(
-            f"Avertissement : les données du réseau datent de {int(age_days)} jours "
-            f"(maximum {max_age_days}), lancez « velo refresh »"
+        logger.warning(
+            "les données du réseau datent de %d jours (maximum %d), lancez « velo refresh »",
+            int(age_days),
+            max_age_days,
         )
 
 def get_nb_operationals_stations(station_status):
@@ -73,7 +76,7 @@ def status():
         system_information = load_system_information(config)
         station_status = download_station_status(config)
     except (requests.RequestException, ValueError, KeyError, TypeError) as error:
-        raise SystemExit(f"Erreur : {error}") from error
+        raise SystemExit(str(error)) from error
 
     system_name = system_information["data"]["name"]
 
@@ -94,7 +97,7 @@ def status():
     print()
     print(f"Stations    en service {nb_operationals_stations:<4}/{nb_stations_total:4}  hors service: {nb_non_operationals_stations}")
     print(f"            vides {nb_empty_stations:<4}            pleines {nb_full_stations}")
-    print(f"Vélos       disponilbes {nb_bikes_available:<5}     places libres {nb_slots_available}")
+    print(f"Vélos       disponibles {nb_bikes_available:<5}     places libres {nb_slots_available}")
     print(f"            taux de remplissage {round(occupancy_rate)}%")
 
     # Demande de refresh si les fichiers qui changent rarement sont trop vieux

@@ -171,7 +171,7 @@ def alerts(low_bikes=None, low_docks=None):
         KeyError,
         TypeError,
     ) as error:
-        raise SystemExit(f"Erreur lors de la récupération des alertes : {error}") from error
+        raise SystemExit(f"récupération des alertes impossible : {error}") from error
 
     print(
         f"{config['network']['name']} - alertes du "

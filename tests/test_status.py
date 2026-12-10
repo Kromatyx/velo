@@ -72,6 +72,7 @@ class StatusCommandTests(unittest.TestCase):
             patches[3],
             patch.object(status_module, "get_static_feeds_age_days", return_value=8),
             contextlib.redirect_stdout(output),
+            self.assertLogs(status_module.logger, level="WARNING") as logs,
         ):
             status_module.status()
 
@@ -82,7 +83,7 @@ class StatusCommandTests(unittest.TestCase):
         self.assertIn("pleines 1", rendered)
         self.assertIn("places libres 8", rendered)
         self.assertIn("20%", rendered)
-        self.assertIn("données du réseau datent de 8 jours", rendered)
+        self.assertIn("données du réseau datent de 8 jours", "\n".join(logs.output))
 
     def test_status_warns_when_static_data_is_missing(self):
         output = io.StringIO()
@@ -94,10 +95,11 @@ class StatusCommandTests(unittest.TestCase):
             patches[3],
             patch.object(status_module, "get_static_feeds_age_days", return_value=None),
             contextlib.redirect_stdout(output),
+            self.assertLogs(status_module.logger, level="WARNING") as logs,
         ):
             status_module.status()
 
-        self.assertIn("données du réseau manquantes", output.getvalue())
+        self.assertIn("données du réseau manquantes", "\n".join(logs.output))
 
     def test_status_converts_feed_error_to_system_exit(self):
         with (
@@ -107,9 +109,9 @@ class StatusCommandTests(unittest.TestCase):
                 "load_station_information",
                 side_effect=ValueError("flux invalide"),
             ),
+            self.assertRaisesRegex(SystemExit, "flux invalide"),
         ):
-            with self.assertRaisesRegex(SystemExit, "flux invalide"):
-                status_module.status()
+            status_module.status()
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@ import csv
 import io
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 import velo.commands.collect as collect_module
@@ -104,9 +103,11 @@ class HistoryCommandsTests(unittest.TestCase):
     def test_query_reports_missing_period_and_history_date_filter(self):
         self._write_snapshot("2026-11-18T07:00:00+00:00", [("42", 1, 5)])
         self._write_snapshot("2026-11-20T07:00:00+00:00", [("42", 1, 5)])
-        with patch.object(query_module, "load_config", return_value=self.config):
-            with self.assertRaisesRegex(ValueError, "périodes disponibles"):
-                query_module.run_query(["avg_bikes"], period_numbers=[9])
+        with (
+            patch.object(query_module, "load_config", return_value=self.config),
+            self.assertRaisesRegex(ValueError, "périodes disponibles"),
+        ):
+            query_module.run_query(["avg_bikes"], period_numbers=[9])
 
         snapshots, periods = history_module.get_history(
             self.config, from_date=history_module.date(2026, 11, 20)

@@ -1,4 +1,5 @@
 import json
+import logging
 
 import requests
 
@@ -7,6 +8,8 @@ from ..gbfs import GbfsError, download_station_status, load_stations
 
 FAVORITES_FILE = CONFIG_DIR / "favorites.json"
 MAX_FAVORITES = 10
+
+logger = logging.getLogger(__name__)
 
 
 class FavoritesError(ValueError):
@@ -60,7 +63,7 @@ def add_favorite(station_id):
 
     favorites.append(station_id)
     _save_favorites(favorites)
-    print(f"Station {station_id} ajoutée aux favoris.")
+    logger.info("Station %s ajoutée aux favoris.", station_id)
 
 
 def remove_favorite(station_id):
@@ -70,7 +73,7 @@ def remove_favorite(station_id):
 
     favorites.remove(station_id)
     _save_favorites(favorites)
-    print(f"Station {station_id} retirée des favoris.")
+    logger.info("Station %s retirée des favoris.", station_id)
 
 
 def show_favorites():

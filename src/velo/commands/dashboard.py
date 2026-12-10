@@ -1,4 +1,5 @@
 import datetime as dt
+import logging
 import time
 
 import requests
@@ -12,6 +13,8 @@ from ..config import DEFAULT_CONFIG, load_config
 from ..gbfs import GbfsError, download_station_status, load_stations
 from .alerts import calculate_alerts
 from .favorites import FavoritesError, _load_favorites
+
+logger = logging.getLogger(__name__)
 
 
 class DashboardError(ValueError):
@@ -307,6 +310,7 @@ def dashboard(refresh=None):
                 AttributeError,
             ) as error:
                 warning = f"actualisation impossible : {error}"
+                logger.warning(warning)
 
             if last_data is None:
                 statistics, favorites, alerts = None, [], None

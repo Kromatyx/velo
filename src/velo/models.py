@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 
-
 @dataclass(frozen=True)
 class Station:
     """Une station du réseau."""

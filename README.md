@@ -98,6 +98,10 @@ Crée le fichier de configuration `config.yaml` avec les valeurs par défaut (r�
 
 Emplacement du fichier : `~/.config/velo/config.yaml` (sous Windows : `C:\Users\<nom>\.config\velo\config.yaml`).
 
+La commande crée ensuite le dossier de données (par défaut `~/.local/share/velo/`, réglage `data.folder`) et télécharge une première fois les données du réseau, comme `velo refresh`. Si V'Lille ne répond pas, un avertissement s'affiche mais la configuration reste créée : il suffira de lancer `velo refresh` plus tard.
+
+`--force` sert aussi à repartir de zéro quand `config.yaml` est invalide : c'est la seule commande qui fonctionne dans ce cas.
+
 ---
 
 ### `velo refresh`

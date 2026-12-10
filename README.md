@@ -313,3 +313,66 @@ L'ordre de priorité est toujours : l'option donnée à la commande, sinon la va
 S'il n'y a aucune alerte, la commande l'indique. En cas de problème réseau, un message d'erreur clair s'affiche et la commande se termine avec un code de sortie non nul.
 
 ---
+
+### `velo dashboard`
+
+Affiche un tableau de bord du réseau, mis à jour automatiquement.
+
+```bash
+velo dashboard
+velo dashboard --refresh 120
+```
+
+```
+╔══════════════════════ Tableau de bord vélo ══════════════════════╗
+║ V'Lille • données du 10/12/2026 à 09:02 • prochaine actualisation dans 01:00 ║
+╚═════════════════════════ Ctrl+C pour quitter ═══════════════════╝
+╭──────────────────────────── Réseau ────────────────────────────╮
+│   Indicateur                                           Valeur   │
+│   Stations en service                               264 / 268   │
+│   Stations hors service                                     4   │
+│   Stations vides                                           25   │
+│   Stations pleines                                          6   │
+│   Vélos disponibles                                      2002   │
+│   Places libres                                          3089   │
+│   Taux de remplissage                                    38 %   │
+╰─────────────────────────────────────────────────────────────────╯
+╭──────────────────────────── Favoris ────────────────────────────╮
+│   ID   Station          Vélos disponibles   Places libres       │
+│   33   Port de Lille               9 (+0)         15 (+0)       │
+│ Évolution depuis la dernière actualisation entre parenthèses.   │
+╰─────────────────────────────────────────────────────────────────╯
+╭──────────────────────────── Alertes ────────────────────────────╮
+│   Type              Station                  Disponibilité      │
+│   Hors service      Centre Nautique                      —      │
+│   Vide ou presque   Massena                      1 vélo(s)      │
+│   Pleine ou presque Universite Catholique  0 place(s) libre(s)  │
+│   ...                                                           │
+╰─────────────────────────────────────────────────────────────────╯
+Prochaine actualisation dans 00:54
+```
+
+L'écran comporte quatre parties :
+
+| Partie | Contenu |
+|---|---|
+| En-tête | nom du réseau, date et heure des données, temps restant avant la prochaine actualisation |
+| Réseau | les mêmes statistiques que `velo status` |
+| Favoris | les stations de `velo favorites`, avec l'évolution du nombre de vélos et de places libres depuis la dernière actualisation (par exemple `9 (+0)`, `12 (-3)`) |
+| Alertes | les mêmes alertes que `velo alerts`, pour toutes les stations du réseau |
+
+Le tableau de bord réutilise les fonctions de `status`, `favorites` et `alerts` : les chiffres sont donc toujours identiques à ceux de ces commandes.
+
+Option :
+
+| Option | Effet | Valeur par défaut |
+|---|---|---|
+| `--refresh SECONDES` | durée entre deux actualisations (minimum 60) | `dashboard.refresh_seconds` de `config.yaml` (60) |
+
+Les seuils des alertes sont ceux de `alerts.low_bikes` et `alerts.low_docks` dans `config.yaml`.
+
+Pour quitter le tableau de bord, appuyez sur **Ctrl+C**.
+
+En cas d'erreur réseau pendant une actualisation, le tableau de bord conserve les dernières données affichées et signale le problème, au lieu de s'arrêter.
+
+---

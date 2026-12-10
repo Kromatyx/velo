@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import datetime
 from pathlib import Path
 
@@ -7,6 +8,8 @@ import requests
 from velo.config import load_config
 
 STATIC_FEEDS = ("system_information", "station_information", "vehicle_types")
+
+logger = logging.getLogger(__name__)
 
 
 class GbfsError(ValueError):
@@ -22,9 +25,14 @@ def get_config_file():
 
 # Télécharge un fichier JSON à partir de son URL
 def download_json(url):
-    response = requests.get(url, timeout=10)
-    response.raise_for_status()
-    return response.json()
+    logger.debug("téléchargement de %s", url)
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except (requests.RequestException, ValueError) as error:
+        logger.warning("échec du téléchargement de %s : %s", url, error)
+        raise
 
 
 # Télécharge gbfs.json
@@ -86,6 +94,7 @@ def download_static_feeds(config=None):
     for feed_name, payload in feeds.items():
         path = network_dir / f"{feed_name}.json"
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.debug("fichier enregistré : %s", path)
 
     return len(stations), datetime.fromtimestamp(last_updated).astimezone()
 
@@ -102,6 +111,7 @@ def get_network_dir(config=None):
 # Lit un fichier enregistré
 def load_feed(feed_name, config=None):
     path = get_network_dir(config) / f"{feed_name}.json"
+    logger.debug("lecture de %s", path)
     try:
         with open(path, "r", encoding="utf-8") as file:
             return json.load(file)

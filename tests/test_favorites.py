@@ -22,8 +22,11 @@ class FavoritesTests(unittest.TestCase):
                 {
                     "data": {
                         "stations": [
-                            {"station_id": str(station_id), "name": f"Station {station_id}"}
-                            for station_id in range(10, 20)
+                            {
+                                "station_id": str(station_id),
+                                "name": f"Station {station_id}",
+                            }
+                            for station_id in range(10, 21)
                         ]
                     }
                 }
@@ -55,7 +58,7 @@ class FavoritesTests(unittest.TestCase):
 
             favorites_module._save_favorites([str(station_id) for station_id in range(10, 20)])
             with self.assertRaisesRegex(favorites_module.FavoritesError, "Retirez-en un"):
-                favorites_module.add_favorite("10")
+                favorites_module.add_favorite("20")
 
     def test_remove_requires_existing_favorite(self):
         with self.assertRaisesRegex(favorites_module.FavoritesError, "n'est pas"):
@@ -86,7 +89,10 @@ class FavoritesTests(unittest.TestCase):
         ):
             favorites_module.show_favorites()
 
-        self.assertIn("ID  Station  Vélos  Places", output.getvalue())
+        self.assertEqual(
+            output.getvalue().splitlines()[0].split(),
+            ["ID", "Station", "Vélos", "Places"],
+        )
         self.assertIn("10  Station 10  3      17", output.getvalue())
 
     def test_empty_list_explains_how_to_add_a_favorite(self):

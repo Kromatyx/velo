@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date
 
 from ..config import DEFAULT_CONFIG, load_config
 from ..history import StoredSnapshot, build_periods, load_snapshots

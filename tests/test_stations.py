@@ -47,16 +47,20 @@ class StationCommandTests(unittest.TestCase):
         self.assertIn("Aucune station ne correspond", output.getvalue())
 
     def test_search_rejects_invalid_regular_expression(self):
-        with patch.object(station_module, "load_stations", return_value=self.stations):
-            with self.assertRaisesRegex(SystemExit, "expression régulière invalide"):
-                station_module.station("search", "[")
+        with (
+            patch.object(station_module, "load_stations", return_value=self.stations),
+            self.assertRaisesRegex(SystemExit, "expression régulière invalide"),
+        ):
+            station_module.station("search", "[")
 
     def test_missing_station_data_is_reported(self):
-        with patch.object(
-            station_module, "load_stations", side_effect=GbfsError("fichier absent")
+        with (
+            patch.object(
+                station_module, "load_stations", side_effect=GbfsError("fichier absent")
+            ),
+            self.assertRaisesRegex(SystemExit, "fichier absent"),
         ):
-            with self.assertRaisesRegex(SystemExit, "fichier absent"):
-                station_module.station("list")
+            station_module.station("list")
 
 
 if __name__ == "__main__":

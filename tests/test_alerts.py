@@ -101,9 +101,9 @@ class AlertsCommandTests(unittest.TestCase):
         with (
             patch.object(alerts_module, "load_config", return_value=self.config),
             patch.object(alerts_module, "download_station_status") as download_status,
+            self.assertRaisesRegex(SystemExit, "ne peut pas être négatif"),
         ):
-            with self.assertRaisesRegex(SystemExit, "ne peut pas être négatif"):
-                alerts_module.alerts(low_bikes=-1)
+            alerts_module.alerts(low_bikes=-1)
 
         download_status.assert_not_called()
 
@@ -112,9 +112,11 @@ class AlertsCommandTests(unittest.TestCase):
             "last_updated": dt.datetime.now().timestamp(),
             "data": {"stations": [{"station_id": "42", "num_bikes_available": True}]},
         }
-        with patch.object(alerts_module, "load_stations", return_value=self.stations):
-            with self.assertRaisesRegex(ValueError, "ligne station_status invalide"):
-                alerts_module.calculate_alerts(self.config, payload, 1, 0)
+        with (
+            patch.object(alerts_module, "load_stations", return_value=self.stations),
+            self.assertRaisesRegex(ValueError, "ligne station_status invalide"),
+        ):
+            alerts_module.calculate_alerts(self.config, payload, 1, 0)
 
 
 if __name__ == "__main__":

@@ -101,7 +101,6 @@ def run_query(
     by: str | None = None,
     top: int | None = None,
 ) -> tuple[list[dict], int, list[int], bool]:
-    """Calcule les métriques sur les relevés correspondant aux filtres."""
     if not metrics or any(metric not in METRICS for metric in metrics):
         raise ValueError(f"--metric accepte : {', '.join(METRICS)}")
     if by is not None and by not in GROUPS:
@@ -248,7 +247,6 @@ def query(
     by: str | None = None,
     top: int | None = None,
 ) -> None:
-    """Affiche les résultats et le nombre de relevés utilisés."""
     results, snapshot_count, used_periods, has_gaps = run_query(
         metrics,
         date_value=date_value,

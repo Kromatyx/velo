@@ -15,7 +15,6 @@ def _parse_date(value: str, option: str) -> date:
 def get_history(
     config: dict, from_date: date | None = None, to_date: date | None = None
 ) -> tuple[list[StoredSnapshot], list[Period]]:
-    """Charge les relevés inclus dans les bornes et calcule les périodes."""
     snapshots = [
         snapshot
         for snapshot in load_snapshots(config)
@@ -31,7 +30,6 @@ def get_history(
 
 
 def history(from_value: str | None = None, to_value: str | None = None) -> None:
-    """Affiche les périodes et le nombre de relevés enregistrés."""
     config = load_config()
     from_date = _parse_date(from_value, "--from") if from_value else None
     to_date = _parse_date(to_value, "--to") if to_value else None

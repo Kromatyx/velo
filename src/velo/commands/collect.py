@@ -15,7 +15,6 @@ _DURATION_PART = re.compile(r"(\d+)([hms])")
 
 
 def parse_duration(value: str) -> int:
-    """Convertit une durée en secondes ; accepte 3h, 15m30s et les secondes seules."""
     if value.isdecimal():
         seconds = int(value)
     else:
@@ -99,7 +98,6 @@ def collect(
     until: str | None = None,
     once: bool = False,
 ) -> None:
-    """Enregistre régulièrement l'état de toutes les stations."""
     config = load_config()
     if interval is None:
         interval = config.get("collect", {}).get(

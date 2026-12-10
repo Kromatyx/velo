@@ -10,8 +10,7 @@ MAX_FAVORITES = 10
 
 
 class FavoritesError(ValueError):
-    """Erreur lisible par l'utilisateur lors de la gestion des favoris."""
-
+    """Erreur lors de la gestion des favoris."""
 
 def _load_favorites():
     if not FAVORITES_FILE.exists():

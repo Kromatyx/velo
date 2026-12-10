@@ -7,6 +7,7 @@ from ..gbfs import download_station_status, load_stations
 from ..models import Alerts, Station, StationStatus
 
 
+
 def _build_station(station_data):
     station_id = str(station_data.get("station_id", ""))
     name = station_data.get("name", station_id)
@@ -84,7 +85,6 @@ def _build_status(raw_status):
 
 
 def calculate_alerts(config, station_status_payload, low_bikes, low_docks):
-    """Calcule les alertes sans les afficher."""
     last_updated = station_status_payload.get("last_updated")
     if isinstance(last_updated, bool) or not isinstance(last_updated, (int, float)):
         raise ValueError("date last_updated invalide dans station_status")
@@ -125,9 +125,10 @@ def calculate_alerts(config, station_status_payload, low_bikes, low_docks):
         full=full,
     )
 
+# Affiche le nom du réseau et la date de la dernière mise à jour, puis affiche les alertes pour les stations hors service, 
+# vides ou presque vides, et pleines ou presque pleines.
 
 def get_alerts(config, low_bikes=None, low_docks=None):
-    """API pratique utilisée par les commandes et les tests."""
     if low_bikes is None:
         low_bikes = config.get("alerts", {}).get(
             "low_bikes",

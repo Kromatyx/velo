@@ -13,6 +13,8 @@ from ..gbfs import GbfsError, download_station_status, load_stations
 from .alerts import calculate_alerts
 from .favorites import FavoritesError, _load_favorites
 
+# Les fonctions panels permettent de créer des panneaux Rich pour le tableau de bord, et render affiche le tableau de bord complet.
+# Le reste des fonctions sont des fonctions utilitaires pour calculer les statistiques, gérer les favoris et les alertes, et gérer le rafraîchissement du tableau de bord.
 
 class DashboardError(ValueError):
     """Erreur lisible par l'utilisateur lors du démarrage du tableau de bord."""
